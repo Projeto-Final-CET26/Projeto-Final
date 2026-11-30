@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from backend.schemas.auth import UtilizadorIn, UtilizadorOut
 from database import get_db
 from models import *
 from schemas import *
@@ -38,15 +39,19 @@ def criar(dados: UtilizadorIn, db: Session = Depends(get_db)):
     return utilizador 
 
 
-@router.put("/utilizadores/{utilizador_id}", response_model=EpocaOut)
-def actualizar(epoca_id: int, dados: EpocaIn, db: Session = Depends(get_db)):
-    epoca = db.query(Epocas).filter(Epocas.id == epoca_id).first()
-    if not epoca:
-        raise HTTPException(status_code=404, detail="Epoca não encontrada.")
-    epoca.epoca = dados.epoca
+@router.put("/utilizadores/{utilizador_id}", response_model=UtilizadorOut)
+def actualizar(utilizador_id: int, dados: UtilizadorIn, db: Session = Depends(get_db)):
+    utilizador = db.query(Utilizadores).filter(Utilizadores.id == utilizador_id).first()
+    if not utilizador:
+        raise HTTPException(status_code=404, detail="Utilizador não encontrado.")
+    utilizador.primeiro_nome = dados.primeiro_nome
+    utilizador.apelido= dados.apelido
+    utilizador.password = dados.password
+    utilizador.email = dados.email
+    utilizador.foto_url = dados.foto_url
     db.commit()
-    db.refresh(epoca)
-    return epoca 
+    db.refresh(utilizador)
+    return utilizador 
 
 
 @router.delete("/utilizadores/{utilizador_id}", status_code=204)
