@@ -1,0 +1,59 @@
+/* Fundo com o gradiente pedido */
+body {
+    background-image: linear-gradient(45deg, #000000, #0A0E14, #1C1F26, #2D3642, #34D399);
+    background-size: cover;
+    background-attachment: fixed;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Cartão de login com fundo escuro translúcido */
+.login-card {
+    background-color: rgba(10, 14, 20, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.text-light-muted {
+    color: #9ca3af;
+}
+
+/* Estilização dos inputs para combinar com o tema escuro */
+.custom-input {
+    background-color: rgba(28, 31, 38, 0.9);
+    border: 1px solid #2D3642;
+    color: #ffffff;
+    padding: 0.7rem 1rem;
+}
+
+.custom-input::placeholder {
+    color: #6b7280;
+}
+
+/* Efeito de foco nos inputs usando o verde do gradiente */
+.custom-input:focus {
+    background-color: rgba(28, 31, 38, 1);
+    color: #ffffff;
+    border-color: #34D399;
+    box-shadow: 0 0 0 0.25rem rgba(52, 211, 153, 0.25);
+}
+
+/* Botão principal com o verde esmeralda (#34D399) */
+.btn-custom {
+    background-color: #34D399;
+    color: #0A0E14;
+    border: none;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-custom:hover {
+    background-color: #2bb984;
+    color: #000000;
+    transform: translateY(-1px);
+}
+
+.btn-custom:active {
+    background-color: #249e70 !important;
+    color: #000000 !important;
+}
