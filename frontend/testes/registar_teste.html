@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../Dependencies/bootstrap6.css">
+    <link rel="stylesheet" href="../css/style_teste.css">
+    <title>SportManager 2026 Página Registo</title>
+</head>
+
+<body>
+    <div id="navbar_teste"></div>
+    <div class="container text-center my-5">
+        <h2>Página de testes</h2>
+        <h5>Página de Registo</h5>
+
+    </div>
+
+    <div class="container">
+        <form id="registerForm">
+            <div class="row">
+                <!-- primeiro_nome -->
+                <div class="col-12 col-md-6 mb-3">
+                    <label for="primeiroNomeInput" class="form-label text-light">Primeiro Nome *</label>
+                    <input type="text" class="form-control custom-input" id="primeiroNomeInput" name="primeiro_nome"
+                        maxlength="50" placeholder="Ex.: João" required>
+                </div>
+
+                <!-- apelido -->
+                <div class="col-12 col-md-6 mb-3">
+                    <label for="apelidoInput" class="form-label text-light">Apelido</label>
+                    <input type="text" class="form-control custom-input" id="apelidoInput" name="apelido" maxlength="50"
+                        placeholder="Ex.: Silva">
+                </div>
+            </div>
+
+            <!-- email -->
+            <div class="mb-3">
+                <label for="emailInput" class="form-label text-light">Email *</label>
+                <input type="email" class="form-control custom-input" id="emailInput" name="email" maxlength="100"
+                    placeholder="nome@exemplo.com" required>
+            </div>
+
+            <div class="row">
+                <!-- password -->
+                <div class="col-12 col-md-6 mb-3">
+                    <label for="passwordInput" class="form-label text-light">Password *</label>
+                    <input type="password" class="form-control custom-input" id="passwordInput" name="password"
+                        maxlength="50" placeholder="••••••••" required>
+                </div>
+
+                <!-- tipo (FK -> tipo_utilizador) -->
+                <div class="col-12 col-md-6 mb-3">
+                    <label for="tipoUtilizadorSelect" class="form-label text-light">Tipo de Utilizador *</label>
+                    <select class="form-select custom-input" id="tipoUtilizadorSelect" name="tipo" required>
+                        <option value="" selected disabled>Seleciona o tipo...</option>
+                        <option value="2">Gestor</option>
+                        <option value="3">Jogador</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- foto_url -->
+            <div class="mb-4">
+                <label for="fotoUrlInput" class="form-label text-light">URL da Foto (Opcional)</label>
+                <input type="url" class="form-control custom-input" id="fotoUrlInput" name="foto_url"
+                    placeholder="https://exemplo.com/foto.jpg">
+            </div>
+
+            <!-- Botão de Submissão -->
+            <div class="d-grid mb-3">
+                <button type="button" id="btnRegistar" class="btn btn-custom fw-semibold py-2" onclick="registar_teste()">
+                    Registar Utilizador
+                </button>
+            </div>
+
+            <div class="text-center">
+                <span class="text-light-muted small">Já tens conta?</span>
+                <a href="index.html" id="linkLogin" class="small text-decoration-none custom-link ms-1">
+                    Iniciar sessão
+                </a>
+            </div>
+        </form>
+
+    </div>
+
+
+</body>
+
+<script src="../Dependencies/jquery.js"></script>
+<script type="module" src="../Dependencies/boostrapicons.css"></script>
+<script type="module" src="../Dependencies/fontawesome.css"></script>
+<script type="module" src="../Dependencies/boostrap6.js"></script>
+<script type="module" src="../js/navbar_teste.js"></script>
+<script src="registo_teste.js"></script>
+
+</html>
