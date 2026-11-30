@@ -26,11 +26,13 @@ async function registar_teste() {
 
         if (!res) {
             alert("Erro");
-            console.log("Erro ao comunicar com API")
+            console.log("Erro ao comunicar com API");
             return;
         }
         
-        console.log(res);
+        const data = await res.json();
+        console.log(data);
+        window.location.href = `login_teste.html?email=${data.email}`;
 
 
     }

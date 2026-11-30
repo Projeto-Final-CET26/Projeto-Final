@@ -640,10 +640,10 @@ CREATE TABLE IF NOT EXISTS `utilizadores` (
   `primeiro_nome` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0',
   `apelido` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `tipo` int NOT NULL DEFAULT '0',
-  `password` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `foto_url` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
-  `data_registo` date NOT NULL,
+  `data_registo` date NOT NULL DEFAULT (CURRENT_DATE),
   PRIMARY KEY (`id`),
   KEY `FK_utilizadores_tipo_utilizador` (`tipo`) USING BTREE,
   CONSTRAINT `FK_utilizadores_tipo_utilizador` FOREIGN KEY (`tipo`) REFERENCES `tipo_utilizador` (`id`)
