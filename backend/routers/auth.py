@@ -32,6 +32,8 @@ def obter(utilizador_id: int, db: Session = Depends(get_db)):
 
 @router.post("/utilizadores", response_model=UtilizadorOut, status_code=201)
 def criar(dados: UtilizadorIn, db: Session = Depends(get_db)):
+    hashed_password = hash_password(dados.password)
+    dados.password = hashed_password
     utilizador = Utilizadores(**dados.model_dump())
     db.add(utilizador)
     db.commit()
@@ -46,7 +48,7 @@ def actualizar(utilizador_id: int, dados: UtilizadorIn, db: Session = Depends(ge
         raise HTTPException(status_code=404, detail="Utilizador não encontrado.")
     utilizador.primeiro_nome = dados.primeiro_nome
     utilizador.apelido= dados.apelido
-    utilizador.password = dados.password
+    utilizador.password = hash_password(dados.password)
     utilizador.email = dados.email
     utilizador.foto_url = dados.foto_url
     db.commit()
