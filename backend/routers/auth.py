@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from backend.schemas.auth import UtilizadorIn, UtilizadorOut
+from schemas.auth import UtilizadorIn, UtilizadorOut
 from database import get_db
 from models import *
 from schemas import *
