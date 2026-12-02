@@ -27,7 +27,7 @@ class JogadorIn(BaseModel):
     numero_camisola: int | None
     equipa_id: int
     desporto_id: int
-    posicao_id: int
+    posicao: int
     utilizador_id: int | None
 
 
@@ -41,8 +41,8 @@ class JogoJogadoresIn(BaseModel):
     jogo_id: int
     equipa_id: int
     jogador_id: int
-    estatudo: str
-    numero_camisola: int
+    estatuto: str
+    numero_camisola: int | None
 
 
 class JogoJogadoresOut(JogoJogadoresIn):
@@ -50,6 +50,14 @@ class JogoJogadoresOut(JogoJogadoresIn):
 
     model_config = {"from_attributes": True}
 
+class JogadorTitular(BaseModel):
+    primeiro_nome: str
+    apelido: str
+    numero_camisola: int | None
+    posicao_sigla: str
+
+    model_config = {"from_attributes": True}
+    
 
 class LesaoIn(BaseModel):
     estado: str

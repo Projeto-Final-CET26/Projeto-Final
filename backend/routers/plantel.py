@@ -155,6 +155,52 @@ def obter(jogo_jogadores_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Jogo / Jogador não encontrado.")
     return jogo_jogador
 
+#GET TITULARES DE UM 1 JOGO
+@router.get("/jogo_jogadores/{jogo_id}/titulares", response_model=list[JogadorTitular])
+def get_titulares(jogo_id: int, db: Session = Depends(get_db)):
+    titulares = db.query(
+        Jogadores.primeiro_nome,
+        Jogadores.apelido,
+        Jogadores.numero_camisola,
+        Posicoes.sigla.label('posicao_sigla')
+    ).join(
+        JogoJogadores, Jogadores.id == JogoJogadores.jogador_id
+    ).join(
+        Posicoes, Posicoes.id == Jogadores.posicao
+    ).filter(
+        JogoJogadores.jogo_id == jogo_id,
+        JogoJogadores.estatuto == 'Titular'
+    ).all()
+
+    if not titulares:
+        raise HTTPException(status_code=404, detail="Jogo não encontrado.")
+
+    return titulares
+
+
+#GET SUPLENTES DE UM 1 JOGO
+@router.get("/jogo_jogadores/{jogo_id}/suplentes", response_model=list[JogadorTitular])
+def get_suplente(jogo_id: int, db: Session = Depends(get_db)):
+    suplente = db.query(
+        Jogadores.primeiro_nome,
+        Jogadores.apelido,
+        Jogadores.numero_camisola,
+        Posicoes.sigla.label('posicao_sigla')
+    ).join(
+        JogoJogadores, Jogadores.id == JogoJogadores.jogador_id
+    ).join(
+        Posicoes, Posicoes.id == Jogadores.posicao
+    ).filter(
+        JogoJogadores.jogo_id == jogo_id,
+        JogoJogadores.estatuto == 'Suplente'
+    ).all()
+
+    if not suplente:
+        raise HTTPException(status_code=404, detail="Jogo não encontrado.")
+
+    return suplente
+    
+
 
 @router.post("/jogo_jogadores", response_model=JogoJogadoresOut, status_code=201)
 def criar(dados: JogoJogadoresIn, db: Session = Depends(get_db)):
