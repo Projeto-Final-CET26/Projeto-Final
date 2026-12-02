@@ -1,4 +1,4 @@
-let url = '192.168.1.76:8000'
+let url = 'http://127.0.0.1:8000'
 const DESPORTOS = {
   futebol:     { periodos: 2, duracao: 2700, nomes: ['1ª parte', '2ª parte'] },
   andebol:     { periodos: 2, duracao: 1800, nomes: ['1ª parte', '2ª parte'] },
@@ -93,31 +93,56 @@ function atualizarPeriodo() {
   }
 }
 
+const jogo_id = 4
+
 function getTitulares(){
-    $.ajax({
-        url: url + '/jogo_jogadores',
+  $.ajax({
+        url: url + '/jogo_jogadores/' + jogo_id + '/titulares',
         method: 'GET',
-
+        
         success: function(dados){
-            let txt = ''
-
-            for(let dado of dados){
-                txt += `<tr>
-                        <td>${dado.id}</td>
-                        <td>
-                            <button type="button" class="btn btn-success btn-sm" onclick="editarCampo()">Editar</button>
-                            <button type="button" class="btn btn-danger btn-sm" onclick="removerCampo()">Remover</button>
-                        </td>
-                        </tr>`
-            }
-
-            $("#tabelaCorpo").html(txt)
+          let txt = '<ul>'
+          for (let dado of dados){
+            txt += `<li>
+              <span>${dado.numero_camisola}</span>
+              <span>${dado.primeiro_nome}</span>
+              <span>${dado.apelido}</span>
+              <span>${dado.posicao_sigla}</span>
+            </li>`
+          }
+          txt += '</ul>'
+          $('#listaTitulares').html(txt)
         },
 
         error: function (erro){
             alert('Dados não foram possíveis de carregar')
         }
-    })
+  })
+}
+
+function getSuplentes(){
+  $.ajax({
+        url: url + '/jogo_jogadores/' + jogo_id + '/suplentes',
+        method: 'GET',
+        
+        success: function(dados){
+          let txt = '<ul>'
+          for (let dado of dados){
+            txt += `<li>
+              <span>${dado.numero_camisola}</span>
+              <span>${dado.primeiro_nome}</span>
+              <span>${dado.apelido}</span>
+              <span>${dado.posicao_sigla}</span>
+            </li>`
+          }
+          txt += '</ul>'
+          $('#listaSuplentes').html(txt)
+        },
+
+        error: function (erro){
+            alert('Dados não foram possíveis de carregar')
+        }
+  })
 }
 
 function voltarPeriodo(){
@@ -129,4 +154,6 @@ function voltarPeriodo(){
 
 $(function () {
   atualizarPeriodo();
+  getTitulares()
+  getSuplentes()
 });

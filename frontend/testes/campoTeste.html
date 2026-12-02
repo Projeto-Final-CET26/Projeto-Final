@@ -18,9 +18,12 @@
                 <li class="nav-item dropdown">
                     <a href="#" class="nav-link active dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Jogadores</a>
                     <ul class="dropdown-menu dropdown-menu-dark">
-                        <li><a class="dropdown-item" href="#visao-geral">Titulares</a></li>
+                        <li><a class="dropdown-item" href="#visao-geral">Titulares</a>
+                            <ul class="list-group list-group-flush mt-2" id="listaTitulares"></ul></li>
+                        <li><a class="dropdown-item" href="#visao-geral">Suplentes</a>
+                            <ul class="list-group list-group-flush mt-2" id="listaSuplentes"></ul></li>
                     </ul>
-                    <ul class="list-group list-group-flush mt-2" id="listaTitulares"></ul>
+                    
                 </li>
                 <li>
                     <a href="#" class="nav-link text-white">Dashboard</a>
@@ -34,6 +37,8 @@
             </ul>
             <hr>
         </div>
+
+        
 
         <main class="flex-grow-1 p-4">
             <div class="d-flex flex-wrap gap-2 mb-3">
@@ -49,6 +54,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="teste.js"></script>
+    <script src="campoTeste.js"></script>
 </body>
 </html>
