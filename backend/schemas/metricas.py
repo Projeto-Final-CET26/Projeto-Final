@@ -106,3 +106,10 @@ class PosicaoMetricaOut(PosicaoMetricaIn):
     id: int
 
     model_config = {"from_attributes": True}
+
+class MetricasByPosicao(BaseModel):
+    posicao_id: int
+    metrica_id: int
+    equipa_id: int | None
+    posicao_nome: str
+    metrica_descricao: str

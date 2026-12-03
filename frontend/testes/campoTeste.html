@@ -3,44 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cronómetro</title>
+    <title>Registo de jogo ao vivo</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="campoTeste.css" rel="stylesheet">
 </head>
 <body>
 
-    <div class="d-flex">
-        <div class="d-flex flex-column flex-shrink-0 p-3 text-bg-dark vh-100" style="width: 280px;">
-            <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
-                <span class="fs-4 fw-semibold">Sidebar</span>
-            </a>
-            <hr>
-            <ul class="nav nav-pills flex-column mb-auto">
-                <li class="nav-item dropdown">
-                    <a href="#" class="nav-link active dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Jogadores</a>
-                    <ul class="dropdown-menu dropdown-menu-dark">
-                        <li><a class="dropdown-item" href="#visao-geral">Titulares</a>
-                            <ul class="list-group list-group-flush mt-2" id="listaTitulares"></ul></li>
-                        <li><a class="dropdown-item" href="#visao-geral">Suplentes</a>
-                            <ul class="list-group list-group-flush mt-2" id="listaSuplentes"></ul></li>
-                    </ul>
-                    
-                </li>
-                <li>
-                    <a href="#" class="nav-link text-white">Dashboard</a>
-                </li>
-                <li>
-                    <a href="#" class="nav-link text-white">Jogos</a>
-                </li>
-                <li>
-                    <a href="#" class="nav-link text-white">Equipas</a>
-                </li>
-            </ul>
-            <hr>
-        </div>
+    <div class="match-layout">
+        <aside class="players-sidebar" aria-label="Jogadores do jogo">
+            <header class="sidebar-header">
+                <span class="sidebar-eyebrow">REGISTO DE JOGO</span>
+                <h1>Jogadores</h1>
+                <p>Selecione um jogador para registar uma ação.</p>
+            </header>
 
-        
+            <div class="player-tabs" role="group" aria-label="Tipo de jogador">
+                <button class="player-tab" id="tabTitulares" type="button"
+                    aria-pressed="false" aria-controls="painelTitulares"
+                    onclick="mostrarListaJogadores('titulares')">
+                    Titulares <span class="player-count" id="contagemTitulares">—</span>
+                </button>
+                <button class="player-tab" id="tabSuplentes" type="button"
+                    aria-pressed="false" aria-controls="painelSuplentes"
+                    onclick="mostrarListaJogadores('suplentes')">
+                    Suplentes <span class="player-count" id="contagemSuplentes">—</span>
+                </button>
+            </div>
 
-        <main class="flex-grow-1 p-4">
+            <p class="player-prompt" id="mensagemSelecaoLista">
+                Escolha uma lista para ver os jogadores.
+            </p>
+
+            <section class="player-panel" id="painelTitulares" aria-labelledby="tabTitulares" hidden>
+                <ul class="player-list" id="listaTitulares" aria-label="Jogadores titulares"></ul>
+            </section>
+
+            <section class="player-panel" id="painelSuplentes" aria-labelledby="tabSuplentes" hidden>
+                <ul class="player-list" id="listaSuplentes" aria-label="Jogadores suplentes"></ul>
+            </section>
+        </aside>
+
+        <main class="match-content">
             <div class="d-flex flex-wrap gap-2 mb-3">
                 <button type="button" class="btn btn-primary" onclick="iniciarCronometro()">Iniciar</button>
                 <button type="button" class="btn btn-secondary" onclick="pausarCronometro()">Pausar</button>
@@ -50,6 +53,47 @@
             <div id="tempo" class="fs-4 fw-bold">0</div>
             <div id="periodo" class="fs-5"></div>
         </main>
+
+        <aside class="actions-sidebar" aria-label="Ações e métricas do jogo">
+            <section class="selected-player-card" aria-live="polite">
+                <span class="sidebar-eyebrow">JOGADOR SELECIONADO</span>
+                <p id="jogadorSelecionado">Nenhum jogador selecionado</p>
+            </section>
+
+            <section class="action-card" aria-labelledby="acoesRapidasTitulo">
+                <header class="action-card-heading">
+                    <h2 id="acoesRapidasTitulo">Ações rápidas</h2>
+                    <span>Qualquer jogador</span>
+                </header>
+                <div class="quick-actions">
+                    <button type="button" class="quick-action">Golo</button>
+                    <button type="button" class="quick-action">Falta</button>
+                    <button type="button" class="quick-action">Canto</button>
+                    <button type="button" class="quick-action">Amarelo</button>
+                    <button type="button" class="quick-action">Vermelho</button>
+                    <button type="button" class="quick-action">Fora de jogo</button>
+                </div>
+            </section>
+
+            <section class="action-card metrics-card" aria-labelledby="metricasTitulo">
+                <header class="action-card-heading">
+                    <h2 id="metricasTitulo">Métricas</h2>
+                </header>
+                <p class="metric-instruction">Resultado (passes, dribles...)</p>
+                <div class="metric-results" role="group" aria-label="Resultado da métrica">
+                    <button type="button" class="metric-result">Certo</button>
+                    <button type="button" class="metric-result">Falhado</button>
+                </div>
+                <div class="metric-actions">
+                    <button type="button" class="metric-action">Remate</button>
+                    <button type="button" class="metric-action">Drible</button>
+                    <button type="button" class="metric-action">Desmarcação</button>
+                    <button type="button" class="metric-action">Cruzamento</button>
+                    <button type="button" class="metric-action">Passe</button>
+                    <button type="button" class="metric-action">Duelo aéreo</button>
+                </div>
+            </section>
+        </aside>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js"></script>

@@ -159,6 +159,7 @@ def obter(jogo_jogadores_id: int, db: Session = Depends(get_db)):
 @router.get("/jogo_jogadores/{jogo_id}/titulares", response_model=list[JogadorTitular])
 def get_titulares(jogo_id: int, db: Session = Depends(get_db)):
     titulares = db.query(
+        Jogadores.id,
         Jogadores.primeiro_nome,
         Jogadores.apelido,
         Jogadores.numero_camisola,
@@ -182,6 +183,7 @@ def get_titulares(jogo_id: int, db: Session = Depends(get_db)):
 @router.get("/jogo_jogadores/{jogo_id}/suplentes", response_model=list[JogadorTitular])
 def get_suplente(jogo_id: int, db: Session = Depends(get_db)):
     suplente = db.query(
+        Jogadores.id,
         Jogadores.primeiro_nome,
         Jogadores.apelido,
         Jogadores.numero_camisola,

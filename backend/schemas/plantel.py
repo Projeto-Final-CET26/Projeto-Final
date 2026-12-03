@@ -51,6 +51,7 @@ class JogoJogadoresOut(JogoJogadoresIn):
     model_config = {"from_attributes": True}
 
 class JogadorTitular(BaseModel):
+    id: int
     primeiro_nome: str
     apelido: str
     numero_camisola: int | None
