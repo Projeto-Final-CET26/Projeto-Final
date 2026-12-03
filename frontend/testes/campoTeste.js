@@ -51,10 +51,6 @@ function pausarCronometro() {
 let periodo = 0;
 let desporto = 'basquetebol';
 
-function getDesporto() {
-  return desporto;
-}
-
 function reiniciarCronometro() {
   pausarCronometro();
   tempoAcumuladoMs = 0;
@@ -62,20 +58,20 @@ function reiniciarCronometro() {
   $('#tempo').text('00:00');
 }
 
-function getPeriodo() {
-  const infoDesporto = DESPORTOS[getDesporto()];
+function atualizarTextoPeriodo() {
+  const infoDesporto = DESPORTOS[desporto];
   const nomePeriodo = infoDesporto.nomes[periodo - 1] || periodo;
   $('#periodo').text(nomePeriodo);
 }
 
 function atualizarPeriodo() {
-  const infoDesporto = DESPORTOS[getDesporto()];
+  const infoDesporto = DESPORTOS[desporto];
 
   // Se ainda não estamos no último período, avança para o próximo
   if (periodo < infoDesporto.periodos) {
     periodo++;
 
-    getPeriodo();
+    atualizarTextoPeriodo();
 
     // Reinicia o relógio quando muda de período (a partir do 2º)
     if (periodo > 1) {
@@ -93,67 +89,111 @@ function atualizarPeriodo() {
   }
 }
 
-const jogo_id = 4
-
-function getTitulares(){
-  $.ajax({
-        url: url + '/jogo_jogadores/' + jogo_id + '/titulares',
-        method: 'GET',
-        
-        success: function(dados){
-          let txt = '<ul>'
-          for (let dado of dados){
-            txt += `<li>
-              <span>${dado.numero_camisola}</span>
-              <span>${dado.primeiro_nome}</span>
-              <span>${dado.apelido}</span>
-              <span>${dado.posicao_sigla}</span>
-            </li>`
-          }
-          txt += '</ul>'
-          $('#listaTitulares').html(txt)
-        },
-
-        error: function (erro){
-            alert('Dados não foram possíveis de carregar')
-        }
-  })
-}
-
-function getSuplentes(){
-  $.ajax({
-        url: url + '/jogo_jogadores/' + jogo_id + '/suplentes',
-        method: 'GET',
-        
-        success: function(dados){
-          let txt = '<ul>'
-          for (let dado of dados){
-            txt += `<li>
-              <span>${dado.numero_camisola}</span>
-              <span>${dado.primeiro_nome}</span>
-              <span>${dado.apelido}</span>
-              <span>${dado.posicao_sigla}</span>
-            </li>`
-          }
-          txt += '</ul>'
-          $('#listaSuplentes').html(txt)
-        },
-
-        error: function (erro){
-            alert('Dados não foram possíveis de carregar')
-        }
-  })
-}
-
 function voltarPeriodo(){
     if(periodo > 1){
         periodo -= 1
-        getPeriodo()
+        atualizarTextoPeriodo()
     }
 }
 
+const jogo_id = 4
+const listasCarregadas = { titulares: false, suplentes: false }
+
+function mostrarListaJogadores(tipo) {
+  const titulares = tipo === 'titulares'
+  const grupo = titulares ? 'Titulares' : 'Suplentes'
+  const lista = $('#lista' + grupo)
+
+  $('.player-tab').removeClass('is-active').attr('aria-pressed', 'false')
+  $('#tab' + grupo).addClass('is-active').attr('aria-pressed', 'true')
+
+  $('#mensagemSelecaoLista').prop('hidden', true)
+  $('#painelTitulares').prop('hidden', !titulares)
+  $('#painelSuplentes').prop('hidden', titulares)
+
+  if (listasCarregadas[tipo]) return
+
+  listasCarregadas[tipo] = true
+  lista.empty().append(
+    $('<li>', { class: 'player-list-message' }).text('A carregar jogadores...')
+  )
+
+  $.ajax({
+    url: url + '/jogo_jogadores/' + jogo_id + '/' + tipo,
+    method: 'GET',
+    success: function(dados) {
+      lista.empty()
+
+      if (!Array.isArray(dados)) {
+        listasCarregadas[tipo] = false
+        console.error('A resposta dos ' + grupo.toLowerCase() + ' não é uma lista:', dados)
+        lista.append(
+          $('<li>', { class: 'player-list-message error' })
+            .text('Não foi possível carregar os ' + grupo.toLowerCase() + '.')
+        )
+        return
+      }
+
+      $('#contagem' + grupo).text(dados.length)
+      if (dados.length === 0) {
+        lista.append(
+          $('<li>', { class: 'player-list-message' })
+            .text('Sem jogadores ' + grupo.toLowerCase() + '.')
+        )
+        return
+      }
+
+      dados.forEach(function(jogador) {
+        const botao = $('<button>', {
+          type: 'button',
+          class: 'player-option',
+          'aria-pressed': 'false'
+        })
+        botao.append($('<span>', { class: 'player-number' }).text(jogador.numero_camisola ?? '—'))
+        botao.append($('<span>', { class: 'player-name' }).text(jogador.primeiro_nome + ' ' + jogador.apelido))
+        botao.append($('<span>', { class: 'player-position' }).text(jogador.posicao_sigla))
+        botao.data("jogadorId", jogador.id);
+        lista.append($('<li>').append(botao))
+      })
+    },
+    error: function(erro) {
+      listasCarregadas[tipo] = false
+      console.error('Erro ao carregar ' + grupo.toLowerCase() + ':', erro)
+      lista.empty().append(
+        $('<li>', { class: 'player-list-message error' })
+          .text('Não foi possível carregar os ' + grupo.toLowerCase() + '.')
+      )
+    }
+  })
+}
+
+function getMetricasByPosicao(){
+  
+}
+
+
 $(function () {
   atualizarPeriodo();
-  getTitulares()
-  getSuplentes()
+  mostrarListaJogadores('titulares');
+
+  $('.player-list').on('click', '.player-option', function () {
+    const botao = $(this)
+    const jaSelecionado = botao.attr('aria-pressed') === 'true'
+
+    $('.player-option').removeClass('is-selected').attr('aria-pressed', 'false')
+
+    if (jaSelecionado) {
+      $('#jogadorSelecionado').text('Nenhum jogador selecionado')
+      return
+    }
+
+    botao.addClass('is-selected').attr('aria-pressed', 'true')
+
+    const numero = botao.find('.player-number').text()
+    const nome = botao.find('.player-name').text()
+    const posicao = botao.find('.player-position').text()
+    $('#jogadorSelecionado').text('#' + numero + ' ' + nome + ' · ' + posicao)
+
+    const jogadorId = $(this).data("jogadorId");
+  })
 });
