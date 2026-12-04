@@ -218,6 +218,115 @@ body {
     margin-left: 310px;
     margin-right: 355px;
     padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.pitch-container {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    margin: 24px auto;
+    aspect-ratio: 1200 / 800;
+    background: linear-gradient(135deg, #2d5016 0%, #3d6b1f 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgb(23 33 29 / 15%);
+}
+
+.football-pitch {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.pitch-players {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.player-badge {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: transform 120ms ease, filter 120ms ease;
+    z-index: 10;
+}
+
+.player-badge:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+}
+
+.player-badge.is-selected {
+    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.8));
+}
+
+.player-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #fff;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.player-circle {
+    background: #21865b;
+}
+
+.player-badge:hover .player-circle {
+    background: #2ba970;
+    border-color: #fff;
+}
+
+.player-badge.is-selected .player-circle {
+    background: #ffc107;
+    border-color: #fff;
+}
+
+.player-info {
+    text-align: center;
+    color: #fff;
+    font-size: 0.75rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    line-height: 1.2;
+}
+
+.player-name {
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+.player-position {
+    font-weight: 500;
+    font-size: 0.65rem;
+    opacity: 0.9;
+}
+
+.pitch-players-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-size: 1rem;
+    text-align: center;
+    z-index: 5;
 }
 
 .actions-sidebar {
@@ -232,6 +341,41 @@ body {
     background: #f7f9f8;
     border-left: 1px solid #e1e8e4;
     z-index: 1;
+}
+
+@media (max-width: 900px) {
+    .players-sidebar {
+        position: relative;
+        width: 100%;
+        max-height: 55vh;
+        padding: 20px 16px;
+        border-right: 0;
+        border-bottom: 1px solid #e1e8e4;
+    }
+
+    .sidebar-header {
+        margin-bottom: 18px;
+    }
+
+    .match-content {
+        min-height: 45vh;
+        margin-left: 0;
+        margin-right: 0;
+        padding: 22px 16px;
+    }
+
+    .pitch-container {
+        max-width: 100%;
+    }
+
+    .actions-sidebar {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        overflow: visible;
+        border-top: 1px solid #e1e8e4;
+        border-left: 0;
+    }
 }
 
 .selected-player-card,
@@ -484,6 +628,10 @@ body {
         margin-left: 0;
         margin-right: 0;
         padding: 22px 16px;
+    }
+
+    .pitch-container {
+        max-width: 100%;
     }
 
     .actions-sidebar {

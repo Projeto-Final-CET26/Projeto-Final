@@ -650,6 +650,7 @@ $(function () {
 
     if (posicaoSelecionadaId !== null) {
       getMetricasByPosicao(posicaoSelecionadaId)
+      atualizarJogadorNoCampo(numero)
     } else {
       console.error('O jogador selecionado não tem uma posição associada.')
     }

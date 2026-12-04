@@ -52,6 +52,35 @@
             </div>
             <div id="tempo" class="fs-4 fw-bold">0</div>
             <div id="periodo" class="fs-5"></div>
+            
+            <div class="pitch-container" role="region" aria-label="Campo de futebol interativo">
+                <svg class="football-pitch" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet">
+                    <!-- Linhas do campo -->
+                    <line x1="0" y1="0" x2="1200" y2="0" stroke="#fff" stroke-width="3"/>
+                    <line x1="1200" y1="0" x2="1200" y2="800" stroke="#fff" stroke-width="3"/>
+                    <line x1="1200" y1="800" x2="0" y2="800" stroke="#fff" stroke-width="3"/>
+                    <line x1="0" y1="800" x2="0" y2="0" stroke="#fff" stroke-width="3"/>
+                    
+                    <!-- Linha do meio -->
+                    <line x1="600" y1="0" x2="600" y2="800" stroke="#fff" stroke-width="3"/>
+                    
+                    <!-- Círculo central -->
+                    <circle cx="600" cy="400" r="90" fill="none" stroke="#fff" stroke-width="3"/>
+                    <circle cx="600" cy="400" r="6" fill="#fff"/>
+                    
+                    <!-- Área esquerda -->
+                    <rect x="0" y="250" width="200" height="300" fill="none" stroke="#fff" stroke-width="3"/>
+                    <rect x="0" y="300" width="100" height="200" fill="none" stroke="#fff" stroke-width="3"/>
+                    <circle cx="150" cy="400" r="20" fill="none" stroke="#fff" stroke-width="3"/>
+                    
+                    <!-- Área direita -->
+                    <rect x="1000" y="250" width="200" height="300" fill="none" stroke="#fff" stroke-width="3"/>
+                    <rect x="1100" y="300" width="100" height="200" fill="none" stroke="#fff" stroke-width="3"/>
+                    <circle cx="1050" cy="400" r="20" fill="none" stroke="#fff" stroke-width="3"/>
+                </svg>
+                
+                <div class="pitch-players" id="campoJogadores" aria-label="Posições dos jogadores no campo"></div>
+            </div>
         </main>
 
         <aside class="actions-sidebar" aria-label="Ações e métricas do jogo">
@@ -96,5 +125,6 @@
     <script src="https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="campoTeste.js"></script>
+    <script src="campoFuncoes.js"></script>
 </body>
 </html>
