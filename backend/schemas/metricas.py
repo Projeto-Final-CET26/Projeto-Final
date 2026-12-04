@@ -108,8 +108,20 @@ class PosicaoMetricaOut(PosicaoMetricaIn):
     model_config = {"from_attributes": True}
 
 class MetricasByPosicao(BaseModel):
-    posicao_id: int
-    metrica_id: int
-    equipa_id: int | None
-    posicao_nome: str
-    metrica_descricao: str
+    id: int
+    descricao: str
+
+class CategoriaByDesporto(BaseModel):
+    id: int
+    desc: str
+
+class MetricasByCategoria(BaseModel):
+    id: int
+    descricao: str
+    categoria_desc: str
+
+    model_config = {"from_attributes": True}
+
+class SubmetricasByMetrica(BaseModel):
+    id: int
+    descricao: str

@@ -56,6 +56,7 @@ class JogadorTitular(BaseModel):
     apelido: str
     numero_camisola: int | None
     posicao_sigla: str
+    posicao_id: int
 
     model_config = {"from_attributes": True}
     

@@ -163,7 +163,8 @@ def get_titulares(jogo_id: int, db: Session = Depends(get_db)):
         Jogadores.primeiro_nome,
         Jogadores.apelido,
         Jogadores.numero_camisola,
-        Posicoes.sigla.label('posicao_sigla')
+        Posicoes.sigla.label('posicao_sigla'),
+        Posicoes.id.label('posicao_id')
     ).join(
         JogoJogadores, Jogadores.id == JogoJogadores.jogador_id
     ).join(
@@ -187,7 +188,9 @@ def get_suplente(jogo_id: int, db: Session = Depends(get_db)):
         Jogadores.primeiro_nome,
         Jogadores.apelido,
         Jogadores.numero_camisola,
-        Posicoes.sigla.label('posicao_sigla')
+        Posicoes.sigla.label('posicao_sigla'),
+        Posicoes.id.label('posicao_id')
+
     ).join(
         JogoJogadores, Jogadores.id == JogoJogadores.jogador_id
     ).join(
