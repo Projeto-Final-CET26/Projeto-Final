@@ -34,10 +34,11 @@ class RegistoMetricasIn(BaseModel):
     jogo_id: int
     metrica_id: int
     periodo: int
-    tempo_segundos: int
-    sucesso: str
-    tem_posicao: str
-    obs: str
+    tempo_segundos: float
+    sucesso: str  # 'S', 'N', 'N/A'
+    tem_posicao: str  # 'S', 'N'
+    obs: str | None = None
+    submetrica_id: int | None = None
 
 
 class RegistoMetricasOut(RegistoMetricasIn):

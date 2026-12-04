@@ -10,6 +10,10 @@ let inicioTimestamp = null;
 let tempoAcumuladoMs = 0;
 let cronometroId = null;
 
+// Variáveis para registo de métrica
+let metricaSelecionada = null;
+let submetricaSelecionada = null;
+
 function formatarMmSs(totalSegundos) {
   const segInteiros = Math.floor(totalSegundos);
   const minutos = Math.floor(segInteiros / 60);
@@ -21,6 +25,13 @@ function formatarMmSs(totalSegundos) {
   return `${mm}:${ss}`;
 }
 
+function inicializarSliderTempo() {
+  const duracao = DESPORTOS[desporto].duracao;
+  const tempoMaximo = DESPORTOS[desporto].periodos * duracao;
+  $('#sliderTempo').attr('max', tempoMaximo);
+  $('#sliderTempo').val(0);
+}
+
 function obterSegundosDecorridos() {
   const atualMs = cronometroId ? (Date.now() - inicioTimestamp) : 0;
   return (tempoAcumuladoMs + atualMs) / 1000;
@@ -29,6 +40,12 @@ function obterSegundosDecorridos() {
 function atualizarCronometro() {
   const totalSegundos = obterSegundosDecorridos();
   $('#tempo').text(formatarMmSs(totalSegundos));
+  
+  // Atualizar slider
+  const duracao = DESPORTOS[desporto].duracao;
+  const duraTotalSegundos = periodo * duracao + totalSegundos;
+  $('#sliderTempo').val(duraTotalSegundos);
+  $('#sliderTempo').css('--value', (duraTotalSegundos / (DESPORTOS[desporto].periodos * duracao)) * 100 + '%');
 }
 
 function iniciarCronometro() {
@@ -538,11 +555,315 @@ function getSubmetricasByMetrica(metricaId, resultados, metricaChip){
   })
 }
 
+function atualizarSecaoRegistoMetrica() {
+  if (!metricaSelecionada) {
+    $('#registoMetricaSection').prop('hidden', true)
+    return
+  }
+
+  $('#metricaSelecionada').text(metricaSelecionada.descricao)
+  
+  if (submetricaSelecionada) {
+    $('#submetricaSelecionada').show()
+    $('#submetricaNome').text(submetricaSelecionada.descricao)
+  } else {
+    $('#submetricaSelecionada').hide()
+  }
+
+  const tempoAtual = obterSegundosDecorridos()
+  $('#tempoRegisto').text(formatarMmSs(tempoAtual))
+  
+  $('#registoMetricaSection').prop('hidden', false)
+}
+
+function registarMetrica(sucesso) {
+  if (!metricaSelecionada || !posicaoSelecionadaId) {
+    mostrarMensagemRegisto('Selecione um jogador e uma métrica', false)
+    return
+  }
+
+  // Desabilitar botões e mostrar loading
+  $('#btnSucesso, #btnInsucesso, #btnNA').prop('disabled', true).addClass('btn-loading')
+  
+  const jogo_id = 4
+  const desporto_id = 2
+  const equipa_id = 1
+  const periodo_atual = periodo || 1
+  const tempo_segundos = obterSegundosDecorridos()
+  
+  const jogadorSelecionadoTexto = $('#jogadorSelecionado').text()
+  const numeroJogador = parseInt(jogadorSelecionadoTexto.match(/#(\d+)/)?.[1])
+  
+  if (!numeroJogador) {
+    mostrarMensagemRegisto('Erro ao obter o número do jogador', false)
+    $('#btnSucesso, #btnInsucesso, #btnNA').prop('disabled', false).removeClass('btn-loading')
+    return
+  }
+
+  let sucessoValor = 'N/A'
+  if (sucesso === true) {
+    sucessoValor = 'S'
+  } else if (sucesso === false) {
+    sucessoValor = 'N'
+  }
+
+  const payload = {
+    jogo_id: jogo_id,
+    jogador_id: numeroJogador,
+    equipa_id: equipa_id,
+    metrica_id: metricaSelecionada.id,
+    periodo: periodo_atual,
+    tempo_segundos: tempo_segundos,
+    sucesso: sucessoValor,
+    tem_posicao: 'S',
+    obs: null,
+    submetrica_id: submetricaSelecionada?.id || null
+  }
+
+  $.ajax({
+    type: 'POST',
+    url: url + '/metricas/registo',
+    contentType: 'application/json',
+    data: JSON.stringify(payload),
+    success: function (data) {
+      let mensagem = `Métrica "${metricaSelecionada.descricao}" registada com sucesso`
+      if (submetricaSelecionada) {
+        mensagem += ` › ${submetricaSelecionada.descricao}`
+      }
+      mensagem += ` às ${formatarMmSs(tempo_segundos)}`
+      
+      mostrarMensagemRegisto(mensagem, true)
+      
+      // Reabilitar botões
+      $('#btnSucesso, #btnInsucesso, #btnNA').prop('disabled', false).removeClass('btn-loading')
+      
+      // Atualizar histórico
+      carregarHistorico()
+      
+      setTimeout(() => {
+        metricaSelecionada = null
+        submetricaSelecionada = null
+        $('.metric-chip').attr('aria-pressed', 'false')
+        $('.submetric-chip').attr('aria-pressed', 'false')
+        $('.submetric-list').remove()
+        pedidoSubmetricasAtual++
+        $('#registoMetricaSection').prop('hidden', true)
+      }, 2000)
+    },
+    error: function (xhr, status, error) {
+      let mensagemErro = 'Erro ao registar métrica'
+      if (xhr.responseJSON?.detail) {
+        mensagemErro = xhr.responseJSON.detail
+      }
+      mostrarMensagemRegisto(mensagemErro, false)
+      
+      // Reabilitar botões
+      $('#btnSucesso, #btnInsucesso, #btnNA').prop('disabled', false).removeClass('btn-loading')
+    }
+  })
+}
+
+function mostrarMensagemRegisto(mensagem, sucesso) {
+  const $msg = $('#mensagemRegistoMetrica')
+  $msg.text(mensagem)
+  $msg.removeClass('sucesso erro')
+  $msg.addClass(sucesso ? 'sucesso' : 'erro')
+  $msg.prop('hidden', false)
+  
+  setTimeout(() => {
+    $msg.prop('hidden', true)
+  }, 4000)
+}
+
+function carregarHistorico() {
+  const jogo_id = 4 // ID fixo do jogo para esta demonstração
+  
+  $.ajax({
+    type: 'GET',
+    url: url + `/metricas/registo/jogo/${jogo_id}`,
+    success: function (data) {
+      exibirHistorico(data)
+    },
+    error: function (xhr, status, error) {
+      const $lista = $('#listaHistorico')
+      $lista.html('<p class="history-message error">Erro ao carregar histórico</p>')
+    }
+  })
+}
+
+function exibirHistorico(registos) {
+  const $lista = $('#listaHistorico')
+  
+  if (!registos || registos.length === 0) {
+    $lista.html('<p class="history-message">Nenhum registo ainda</p>')
+    return
+  }
+  
+  let html = ''
+  registos.forEach(registo => {
+    const statusClass = registo.sucesso === 'S' ? 'sucesso' : (registo.sucesso === 'N' ? 'insucesso' : 'na')
+    const statusText = registo.sucesso === 'S' ? '✓ Sucesso' : (registo.sucesso === 'N' ? '✗ Insucesso' : '◯ N/A')
+    const tempo = formatarMmSs(registo.tempo_segundos)
+    
+    html += `
+      <div class="history-item" data-registo-id="${registo.id}">
+        <div class="history-time">${tempo}</div>
+        <div class="history-content">
+          <strong>Jogador #${registo.jogador_id}</strong>
+          <small>Período ${registo.periodo}</small>
+        </div>
+        <div class="history-status ${statusClass}">${statusText}</div>
+        <div class="history-actions">
+          <button type="button" class="btn-history-action edit" title="Editar" onclick="editarRegisto(${registo.id})">✏️</button>
+          <button type="button" class="btn-history-action delete" title="Deletar" onclick="deletarRegisto(${registo.id})">🗑️</button>
+        </div>
+      </div>
+    `
+  })
+  
+  $lista.html(html)
+}
+
+function editarRegisto(registoId) {
+  // Buscar dados do registo
+  $.ajax({
+    type: 'GET',
+    url: url + `/metricas/registo/jogo/4`,
+    success: function (data) {
+      const registo = data.find(r => r.id === registoId)
+      if (!registo) {
+        alert('Registo não encontrado')
+        return
+      }
+      
+      // Preencher modal com informações
+      $('#editJogadorInfo').text(`Jogador #${registo.jogador_id}`)
+      $('#editPeriodoInfo').text(`Período ${registo.periodo}`)
+      $('#editTempoInfo').text(formatarMmSs(registo.tempo_segundos))
+      
+      // Limpar seleção anterior
+      $('.btn-edit-status').removeClass('selected')
+      
+      // Selecionar status atual
+      if (registo.sucesso === 'S') {
+        $('#btnEditSucesso').addClass('selected')
+      } else if (registo.sucesso === 'N') {
+        $('#btnEditInsucesso').addClass('selected')
+      } else {
+        $('#btnEditNA').addClass('selected')
+      }
+      
+      // Guardar ID do registo para usar em guardarEdicao()
+      window.registoEmEdicao = registoId
+      window.statusSelecionado = registo.sucesso
+      
+      // Abrir modal
+      $('#modalEditarRegisto').prop('hidden', false)
+    },
+    error: function () {
+      alert('Erro ao carregar registo')
+    }
+  })
+}
+
+function abrirModalEliminacao(registoId) {
+  // Buscar dados do registo
+  $.ajax({
+    type: 'GET',
+    url: url + `/metricas/registo/jogo/4`,
+    success: function (data) {
+      const registo = data.find(r => r.id === registoId)
+      if (!registo) {
+        alert('Registo não encontrado')
+        return
+      }
+      
+      // Preencher modal com informações
+      $('#eliminarJogadorInfo').text(`Jogador #${registo.jogador_id}`)
+      $('#eliminarPeriodoInfo').text(`Período ${registo.periodo}`)
+      $('#eliminarTempoInfo').text(formatarMmSs(registo.tempo_segundos))
+      
+      // Mostrar resultado
+      let resultadoTexto = 'N/A'
+      if (registo.sucesso === 'S') {
+        resultadoTexto = '✓ Sucesso'
+      } else if (registo.sucesso === 'N') {
+        resultadoTexto = '✗ Insucesso'
+      }
+      $('#eliminarResultadoInfo').text(resultadoTexto)
+      
+      // Guardar ID do registo para usar em confirmarEliminacao()
+      window.registoParaEliminar = registoId
+      
+      // Abrir modal
+      $('#modalEliminarRegisto').prop('hidden', false)
+    },
+    error: function () {
+      alert('Erro ao carregar registo')
+    }
+  })
+}
+
+function confirmarEliminacao() {
+  const registoId = window.registoParaEliminar
+  if (!registoId) {
+    alert('Erro: ID do registo não disponível')
+    return
+  }
+  
+  $.ajax({
+    type: 'DELETE',
+    url: url + `/metricas/registo/${registoId}`,
+    success: function () {
+      $('#modalEliminarRegisto').prop('hidden', true)
+      window.registoParaEliminar = null
+      carregarHistorico()
+    },
+    error: function (xhr, status, error) {
+      alert('Erro ao deletar registo')
+    }
+  })
+}
+
+function deletarRegisto(registoId) {
+  abrirModalEliminacao(registoId)
+}
 
 $(function () {
   atualizarPeriodo();
+  inicializarSliderTempo();
   mostrarListaJogadores('titulares');
   getMetricasGerais();
+
+  // Event listener para o slider de tempo
+  $('#sliderTempo').on('input', function () {
+    // Se o cronómetro está a correr, pausá-lo
+    if (cronometroId !== null) {
+      pausarCronometro();
+    }
+    
+    const novoTempoTotal = parseInt($(this).val());
+    const duracao = DESPORTOS[desporto].duracao;
+    
+    // Calcular novo período e tempo dentro do período
+    // Período começa a 0 (antes de começar) mas o usuário vê "1º quarto"
+    const novoPeriodoCalculado = Math.floor(novoTempoTotal / duracao);
+    const novoPeriodo = Math.max(1, Math.min(novoPeriodoCalculado + 1, DESPORTOS[desporto].periodos));
+    const novoTempoSegundos = novoTempoTotal % duracao;
+    
+    // Atualizar período se mudou
+    if (novoPeriodo !== periodo) {
+      periodo = novoPeriodo;
+      atualizarTextoPeriodo();
+    }
+    
+    // Atualizar o tempo acumulado
+    tempoAcumuladoMs = novoTempoSegundos * 1000;
+    inicioTimestamp = null;
+    
+    // Atualizar exibição
+    atualizarCronometro();
+  });
 
   $('#todasMetricas').on('click', function () {
     const botao = $(this)
@@ -592,12 +913,60 @@ $(function () {
     $('.submetric-chip').attr('aria-pressed', 'false')
     $('.submetric-list').remove()
     pedidoSubmetricasAtual++
+    
+    // Limpar container de submétricas do registo
+    $('#registoSubmetricasContainer').empty()
 
-    if (selecionado) return
+    if (selecionado) {
+      $('#registoMetricaSection').prop('hidden', true)
+      metricaSelecionada = null
+      submetricaSelecionada = null
+      return
+    }
 
     chip.attr('aria-pressed', 'true')
 
     if (!chip.hasClass('metric-chip')) return
+
+    // Atualizar secção de registo com a métrica selecionada
+    metricaSelecionada = {
+      id: chip.data('metrica-id'),
+      descricao: chip.text().trim()
+    }
+    submetricaSelecionada = null
+    
+    // Carregar submétricas para o registo
+    $.ajax({
+      url: url + '/submetricas/metrica/' + metricaSelecionada.id,
+      method: 'GET',
+      success: function(submetricas) {
+        if (Array.isArray(submetricas) && submetricas.length > 0) {
+          const submetricasDiv = $('<div>', {
+            class: 'submetric-list',
+            role: 'group',
+            'aria-label': 'Submétricas da métrica selecionada'
+          })
+          
+          submetricas.forEach(function(submetrica) {
+            submetricasDiv.append(
+              $('<button>', {
+                type: 'button',
+                class: 'submetric-chip registo-submetric-chip',
+                'aria-pressed': 'false'
+              })
+                .attr('data-submetrica-id', submetrica.id)
+                .text(submetrica.descricao)
+            )
+          })
+          
+          $('#registoSubmetricasContainer').empty().append(submetricasDiv)
+        }
+        atualizarSecaoRegistoMetrica()
+      },
+      error: function(erro) {
+        atualizarSecaoRegistoMetrica()
+      }
+    })
 
     getSubmetricasByMetrica(
       chip.attr('data-metrica-id'),
@@ -627,6 +996,9 @@ $(function () {
       $('.submetric-list').remove()
       pedidoSubmetricasAtual++
       $('#jogadorSelecionado').text('Nenhum jogador selecionado')
+      metricaSelecionada = null
+      submetricaSelecionada = null
+      $('#registoMetricaSection').prop('hidden', true)
       return
     }
 
@@ -655,5 +1027,136 @@ $(function () {
       console.error('O jogador selecionado não tem uma posição associada.')
     }
 
+  })
+
+  $('.actions-sidebar').on('click', '.submetric-chip', function () {
+    const chip = $(this)
+    const selecionado = chip.attr('aria-pressed') === 'true'
+    chip.attr('aria-pressed', String(!selecionado))
+  })
+
+  $(document).on('click', '.registo-submetric-chip', function () {
+    const chip = $(this)
+    const selecionado = chip.attr('aria-pressed') === 'true'
+    
+    if (!selecionado) {
+      // Desselecionar outras submétricas
+      $('#registoSubmetricasContainer').find('.submetric-chip').attr('aria-pressed', 'false')
+    }
+    
+    chip.attr('aria-pressed', String(!selecionado))
+    
+    if (!selecionado) {
+      submetricaSelecionada = {
+        id: chip.data('submetrica-id'),
+        descricao: chip.text().trim()
+      }
+    } else {
+      submetricaSelecionada = null
+    }
+    atualizarSecaoRegistoMetrica()
+  })
+
+  $('#btnSucesso').on('click', function () {
+    registarMetrica(true)
+  })
+
+  $('#btnInsucesso').on('click', function () {
+    registarMetrica(false)
+  })
+
+  $('#btnNA').on('click', function () {
+    registarMetrica(null)
+  })
+
+  // Event listeners para modal de edição
+  $('.btn-edit-status').on('click', function () {
+    $('.btn-edit-status').removeClass('selected')
+    $(this).addClass('selected')
+    window.statusSelecionado = $(this).data('status')
+  })
+
+  $('#btnFecharModal, #btnCancelarEdicao').on('click', function () {
+    $('#modalEditarRegisto').prop('hidden', true)
+    window.registoEmEdicao = null
+    window.statusSelecionado = null
+  })
+
+  $('#btnGuardarEdicao').on('click', function () {
+    if (!window.registoEmEdicao || !window.statusSelecionado) {
+      alert('Erro: dados inválidos')
+      return
+    }
+
+    const statusMap = {
+      'S': 'S',
+      'N': 'N',
+      'N/A': 'N/A'
+    }
+
+    // Buscar dados completos do registo para enviar tudo (PUT requer todos os campos)
+    $.ajax({
+      type: 'GET',
+      url: url + `/metricas/registo/jogo/4`,
+      success: function (data) {
+        const registo = data.find(r => r.id === window.registoEmEdicao)
+        if (!registo) {
+          alert('Registo não encontrado')
+          return
+        }
+
+        // Preparar dados completos com o novo status
+        const dadosAtualizados = {
+          jogador_id: registo.jogador_id,
+          equipa_id: registo.equipa_id,
+          jogo_id: registo.jogo_id,
+          metrica_id: registo.metrica_id,
+          periodo: registo.periodo,
+          tempo_segundos: registo.tempo_segundos,
+          sucesso: statusMap[window.statusSelecionado] || window.statusSelecionado,
+          tem_posicao: registo.tem_posicao,
+          obs: registo.obs,
+          submetrica_id: registo.submetrica_id
+        }
+
+        $.ajax({
+          type: 'PUT',
+          url: url + `/metricas/registo/${window.registoEmEdicao}`,
+          contentType: 'application/json',
+          data: JSON.stringify(dadosAtualizados),
+          success: function () {
+            $('#modalEditarRegisto').prop('hidden', true)
+            window.registoEmEdicao = null
+            window.statusSelecionado = null
+            carregarHistorico()
+          },
+          error: function (xhr) {
+            console.error('Erro:', xhr)
+            alert('Erro ao guardar alterações')
+          }
+        })
+      },
+      error: function () {
+        alert('Erro ao carregar dados do registo')
+      }
+    })
+  })
+
+  // Carregar histórico quando a página carrega
+  carregarHistorico()
+
+  // Atualizar histórico ao clicar no botão de refresh
+  $('#btnAtualizarHistorico').on('click', function () {
+    carregarHistorico()
+  })
+
+  // Event listeners para o modal de eliminação
+  $('#btnFecharModalEliminar, #btnCancelarEliminacao').on('click', function () {
+    $('#modalEliminarRegisto').prop('hidden', true)
+    window.registoParaEliminar = null
+  })
+
+  $('#btnConfirmarEliminacao').on('click', function () {
+    confirmarEliminacao()
   })
 });
