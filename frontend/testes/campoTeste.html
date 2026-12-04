@@ -62,16 +62,12 @@
 
             <section class="action-card" aria-labelledby="acoesRapidasTitulo">
                 <header class="action-card-heading">
-                    <h2 id="acoesRapidasTitulo">Ações rápidas</h2>
+                    <h2 id="acoesRapidasTitulo">Ações gerais</h2>
                     <span>Qualquer jogador</span>
                 </header>
-                <div class="quick-actions">
-                    <button type="button" class="quick-action">Golo</button>
-                    <button type="button" class="quick-action">Falta</button>
-                    <button type="button" class="quick-action">Canto</button>
-                    <button type="button" class="quick-action">Amarelo</button>
-                    <button type="button" class="quick-action">Vermelho</button>
-                    <button type="button" class="quick-action">Fora de jogo</button>
+                <div class="quick-actions" id="acoesRapidas" role="group"
+                    aria-label="Ações rápidas" aria-live="polite">
+                    <p class="quick-actions-message" role="status">A carregar métricas...</p>
                 </div>
             </section>
 
@@ -79,19 +75,20 @@
                 <header class="action-card-heading">
                     <h2 id="metricasTitulo">Métricas</h2>
                 </header>
-                <p class="metric-instruction">Resultado (passes, dribles...)</p>
-                <div class="metric-results" role="group" aria-label="Resultado da métrica">
-                    <button type="button" class="metric-result">Certo</button>
-                    <button type="button" class="metric-result">Falhado</button>
+                <div class="metric-mode-options" role="group" aria-label="Tipo de métricas">
+                    <button type="button" class="metric-mode-button" id="porPosicaoMetricas"
+                        aria-pressed="false" disabled>Por posição</button>
+                    <button type="button" class="metric-mode-button" id="todasMetricas"
+                        aria-expanded="false" aria-controls="categoriasMetricas">Todas</button>
                 </div>
-                <div class="metric-actions">
-                    <button type="button" class="metric-action">Remate</button>
-                    <button type="button" class="metric-action">Drible</button>
-                    <button type="button" class="metric-action">Desmarcação</button>
-                    <button type="button" class="metric-action">Cruzamento</button>
-                    <button type="button" class="metric-action">Passe</button>
-                    <button type="button" class="metric-action">Duelo aéreo</button>
+                <div class="metric-categories" id="categoriasMetricas" hidden>
+                    <div class="metric-chip-list" id="listaCategoriasMetricas"
+                        role="group" aria-label="Categorias de métricas" aria-live="polite"></div>
+                    <div class="category-metrics" id="metricasDaCategoria"
+                        aria-label="Métricas da categoria selecionada" aria-live="polite" hidden></div>
                 </div>
+                <div class="category-metrics metric-position-results" id="metricasPosicao"
+                    role="group" aria-label="Métricas da posição selecionada" aria-live="polite" hidden></div>
             </section>
         </aside>
     </div>

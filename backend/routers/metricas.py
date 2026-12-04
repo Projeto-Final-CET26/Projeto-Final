@@ -99,6 +99,72 @@ def apagar(metrica_id: int, db: Session = Depends(get_db)):
     db.delete(metrica)
     db.commit()
 
+#GET MÉTRICAS POR POSIÇÃO
+@router.get("/metricas/posicao/{posicao_id}", response_model=list[MetricasByPosicao])
+def obter_metricas_pos(posicao_id: int, db: Session = Depends(get_db)):
+    metricas = db.query(
+    Metricas.descricao,
+    Metricas.id
+    ).join(
+        PosicaoMetricas, PosicaoMetricas.metrica_id == Metricas.id
+    ).join(
+        Posicoes, Posicoes.id == PosicaoMetricas.posicao_id
+    ).filter(
+        Posicoes.id == posicao_id
+    ).all()
+    if not metricas:
+        raise HTTPException(status_code=404, detail="Métricas não encontradas.")
+    return metricas
+
+#GET CATEGORIAS DE MÉTRICAS POR DESPORTO
+@router.get("/categoria/desporto/{desporto_id}", response_model=list[CategoriaByDesporto])
+def obter_categoria_metricas(desporto_id: int, db: Session = Depends(get_db)):
+    categorias = db.query(
+    CategoriaMetricas.id,
+    CategoriaMetricas.desc
+    ).join(
+        Desportos, Desportos.id == CategoriaMetricas.desporto_id
+    ).filter(
+        Desportos.id == desporto_id
+    ).all()
+    if not categorias:
+        raise HTTPException(status_code=404, detail="Categorias não encontradas.")
+    return categorias
+
+#GET MÉTRICAS POR CATEGORIA
+@router.get("/metricas/categoria/{categoria_id}", response_model=list[MetricasByCategoria])
+def obter_metricas_categoria(categoria_inicial: int, categoria_final: int, db: Session = Depends(get_db)):
+    metricas = db.query(
+    Metricas.id,
+    Metricas.descricao,
+    CategoriaMetricas.desc.label('categoria_desc')
+    ).join(
+        CategoriaMetricas, CategoriaMetricas.id == Metricas.categoria
+    ).filter(
+        CategoriaMetricas.id.between(categoria_inicial, categoria_final)
+    ).all()
+    if not metricas:
+        raise HTTPException(status_code=404, detail="Métricas não encontradas.")
+    return metricas
+
+#GET MÉTRICAS GERAIS
+@router.get("/metricas/desporto/{desporto_id}", response_model=list[MetricasByPosicao])
+def obter_metricas_gerais(desporto_id: int, db: Session = Depends(get_db)):
+    metricas = db.query(
+    Metricas.id,
+    Metricas.descricao,
+    ).join(
+        Desportos, Desportos.id == Metricas.desporto_id
+    ).join(
+        PosicaoMetricas, PosicaoMetricas.metrica_id == Metricas.id
+    ).filter(
+        Desportos.id == desporto_id,
+        PosicaoMetricas.posicao_id == None
+    ).all()
+    if not metricas:
+        raise HTTPException(status_code=404, detail="Métricas não encontradas.")
+    return metricas
+
 
 @router.get("/registo_metricas", response_model=list[RegistoMetricasIn])
 def listar(db: Session = Depends(get_db)):
@@ -243,6 +309,21 @@ def apagar(submetrica_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Sub-metrica não encontrada.")
     db.delete(submetrica)
     db.commit()
+
+#GET SUBMÉTRICAS POR MÉTRICA
+@router.get("/submetricas/metrica/{metrica_id}", response_model=list[SubmetricasByMetrica])
+def obter_submetricas_metrica(metrica_id: int, db: Session = Depends(get_db)):
+    submetricas = db.query(
+    SubMetricas.id,
+    SubMetricas.descricao
+    ).join(
+        Metricas, Metricas.id == SubMetricas.metrica_id
+    ).filter(
+        Metricas.id == metrica_id
+    ).all()
+    if not submetricas:
+        raise HTTPException(status_code=404, detail="Submétricas não encontradas.")
+    return submetricas
 
 
 @router.get("/submetricas_jogo", response_model=list[SubmetricasJogoOut])

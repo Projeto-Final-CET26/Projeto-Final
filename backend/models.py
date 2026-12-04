@@ -23,6 +23,9 @@ class Metricas(Base):
 class RegistoMetricas(Base):
     __table__ = Table("registo_metrica", Base.metadata, autoload_with=engine)
 
+class CategoriaMetricas(Base):
+    __table__ = Table("categoria_metricas", Base.metadata, autoload_with=engine)
+
 class MetricasJogos(Base):
     __table__ = Table("metricas_jogo", Base.metadata, autoload_with=engine)
 

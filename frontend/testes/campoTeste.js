@@ -97,7 +97,10 @@ function voltarPeriodo(){
 }
 
 const jogo_id = 4
+const desporto_id = 2
 const listasCarregadas = { titulares: false, suplentes: false }
+let posicaoSelecionadaId = null
+let pedidoMetricasPosicaoAtual = 0
 
 function mostrarListaJogadores(tipo) {
   const titulares = tipo === 'titulares'
@@ -152,7 +155,7 @@ function mostrarListaJogadores(tipo) {
         botao.append($('<span>', { class: 'player-number' }).text(jogador.numero_camisola ?? '—'))
         botao.append($('<span>', { class: 'player-name' }).text(jogador.primeiro_nome + ' ' + jogador.apelido))
         botao.append($('<span>', { class: 'player-position' }).text(jogador.posicao_sigla))
-        botao.data("jogadorId", jogador.id);
+        botao.data("posicaoId", jogador.posicao_id);
         lista.append($('<li>').append(botao))
       })
     },
@@ -167,14 +170,447 @@ function mostrarListaJogadores(tipo) {
   })
 }
 
-function getMetricasByPosicao(){
-  
+//CARREGA O CARD "AÇÕES GERAIS".
+//FAZ UM GET DAS METRICAS EM QUE POSICAO_ID == NULL
+function getMetricasGerais(){
+  const acoes = $('#acoesRapidas')
+  acoes.empty().append(
+    $('<p>', { class: 'quick-actions-message', role: 'status' })
+      .text('A carregar métricas...')
+  )
+
+  $.ajax({
+    url: url + '/metricas/desporto/' + desporto_id,
+    method: 'GET',
+    success: function(metricas) {
+      acoes.empty()
+
+      if (!Array.isArray(metricas)) {
+        console.error('A resposta das métricas gerais não é uma lista:', metricas)
+        acoes.append(
+          $('<p>', { class: 'quick-actions-message error', role: 'status' })
+            .text('Não foi possível carregar as ações rápidas.')
+        )
+        return
+      }
+
+      if (metricas.length === 0) {
+        acoes.append(
+          $('<p>', { class: 'quick-actions-message', role: 'status' })
+            .text('Não existem ações rápidas disponíveis.')
+        )
+        return
+      }
+
+      metricas.forEach(function(metrica) {
+        if (metrica.id === undefined || typeof metrica.descricao !== 'string') {
+          console.error('Métrica geral inválida:', metrica)
+          return
+        }
+
+        acoes.append(
+          $('<button>', {
+            type: 'button',
+            class: 'quick-action-chip',
+            'aria-pressed': 'false',
+            'aria-label': metrica.descricao
+          })
+            .attr('data-metrica-id', metrica.id)
+            .text(metrica.descricao)
+        )
+      })
+
+      if (acoes.children('.quick-action-chip').length === 0) {
+        acoes.append(
+          $('<p>', { class: 'quick-actions-message error', role: 'status' })
+            .text('Não foi possível carregar as ações rápidas.')
+        )
+      }
+    },
+    error: function(erro) {
+      console.error('Erro ao carregar métricas gerais:', erro)
+      acoes.empty().append(
+        $('<p>', { class: 'quick-actions-message' + (erro.status === 404 ? '' : ' error'), role: 'status' })
+          .text(erro.status === 404
+            ? 'Não existem ações rápidas disponíveis.'
+            : 'Não foi possível carregar as ações rápidas.')
+      )
+    }
+  })
+}
+
+let categoriasMetricasCarregadas = false
+let pedidoSubmetricasAtual = 0
+
+function getCategoriasMetricas(){
+  const lista = $('#listaCategoriasMetricas')
+  lista.empty().append(
+    $('<p>', { class: 'metric-list-message', role: 'status' })
+      .text('A carregar categorias...')
+  )
+
+  $.ajax({
+    url: url + '/categoria/desporto/' + desporto_id,
+    method: 'GET',
+    success: function(categorias) {
+      lista.empty()
+
+      if (!Array.isArray(categorias)) {
+        console.error('A resposta das categorias de métricas não é uma lista:', categorias)
+        lista.append(
+          $('<p>', { class: 'metric-list-message error', role: 'status' })
+            .text('Não foi possível carregar as categorias.')
+        )
+        return
+      }
+
+      categoriasMetricasCarregadas = true
+      if (categorias.length === 0) {
+        lista.append(
+          $('<p>', { class: 'metric-list-message', role: 'status' })
+            .text('Não existem categorias disponíveis.')
+        )
+        return
+      }
+
+      categorias.forEach(function(categoria) {
+        if (categoria.id === undefined || typeof categoria.desc !== 'string') {
+          console.error('Categoria de métrica inválida:', categoria)
+          return
+        }
+
+        lista.append(
+          $('<button>', {
+            type: 'button',
+            class: 'metric-category-chip',
+            'aria-expanded': 'false',
+            'aria-controls': 'metricasDaCategoria'
+          })
+            .attr('data-categoria-id', categoria.id)
+            .text(categoria.desc)
+        )
+      })
+
+      if (lista.children('.metric-category-chip').length === 0) {
+        lista.append(
+          $('<p>', { class: 'metric-list-message error', role: 'status' })
+            .text('Não foi possível carregar as categorias.')
+        )
+      }
+    },
+    error: function(erro) {
+      console.error('Erro ao carregar categorias de métricas:', erro)
+      categoriasMetricasCarregadas = erro.status === 404
+      lista.empty().append(
+        $('<p>', { class: 'metric-list-message' + (erro.status === 404 ? '' : ' error'), role: 'status' })
+          .text(erro.status === 404
+            ? 'Não existem categorias disponíveis.'
+            : 'Não foi possível carregar as categorias.')
+      )
+    }
+  })
+}
+
+
+function getMetricasByCategoria(categoriaId){
+  const resultados = $('#metricasDaCategoria')
+  resultados.prop('hidden', false).empty().append(
+    $('<p>', { class: 'metric-list-message', role: 'status' })
+      .text('A carregar métricas...')
+  )
+
+  $.ajax({
+    url: url + '/metricas/categoria/' + encodeURIComponent(categoriaId),
+    method: 'GET',
+    data: {
+      categoria_inicial: categoriaId,
+      categoria_final: categoriaId
+    },
+    success: function(metricas) {
+      resultados.empty()
+
+      if (!Array.isArray(metricas)) {
+        console.error('A resposta das métricas por categoria não é uma lista:', metricas)
+        resultados.append(
+          $('<p>', { class: 'metric-list-message error', role: 'status' })
+            .text('Não foi possível carregar as métricas.')
+        )
+        return
+      }
+
+      if (metricas.length === 0) {
+        resultados.append(
+          $('<p>', { class: 'metric-list-message', role: 'status' })
+            .text('Não existem métricas nesta categoria.')
+        )
+        return
+      }
+
+      metricas.forEach(function(metrica) {
+        if (metrica.id === undefined || typeof metrica.descricao !== 'string') {
+          console.error('Métrica de categoria inválida:', metrica)
+          return
+        }
+
+        resultados.append(
+          $('<button>', {
+            type: 'button',
+            class: 'metric-chip',
+            'aria-pressed': 'false'
+          })
+            .attr('data-metrica-id', metrica.id)
+            .text(metrica.descricao)
+        )
+      })
+
+      if (resultados.children('.metric-chip').length === 0) {
+        resultados.append(
+          $('<p>', { class: 'metric-list-message error', role: 'status' })
+            .text('Não foi possível carregar as métricas.')
+        )
+      }
+    },
+    error: function(erro) {
+      console.error('Erro ao carregar métricas da categoria:', erro)
+      resultados.empty().append(
+        $('<p>', { class: 'metric-list-message' + (erro.status === 404 ? '' : ' error'), role: 'status' })
+          .text(erro.status === 404
+            ? 'Não existem métricas nesta categoria.'
+            : 'Não foi possível carregar as métricas.')
+      )
+    }
+  })
+}
+
+function getMetricasByPosicao(posicaoId){
+  const pedidoId = ++pedidoMetricasPosicaoAtual
+  const resultados = $('#metricasPosicao')
+  resultados.prop('hidden', false).empty().append(
+    $('<p>', { class: 'metric-list-message', role: 'status' })
+      .text('A carregar métricas da posição...')
+  )
+
+  $.ajax({
+    url: url + '/metricas/posicao/' + encodeURIComponent(posicaoId),
+    method: 'GET',
+    success: function(metricas) {
+      if (pedidoId !== pedidoMetricasPosicaoAtual
+          || posicaoId !== posicaoSelecionadaId
+          || $('#porPosicaoMetricas').attr('aria-pressed') !== 'true') return
+
+      resultados.empty()
+
+      if (!Array.isArray(metricas)) {
+        console.error('A resposta das métricas por posição não é uma lista:', metricas)
+        resultados.append(
+          $('<p>', { class: 'metric-list-message error', role: 'status' })
+            .text('Não foi possível carregar as métricas da posição.')
+        )
+        return
+      }
+
+      if (metricas.length === 0) {
+        resultados.append(
+          $('<p>', { class: 'metric-list-message', role: 'status' })
+            .text('Não existem métricas para esta posição.')
+        )
+        return
+      }
+
+      metricas.forEach(function(metrica) {
+        if (metrica.id === undefined || typeof metrica.descricao !== 'string') {
+          console.error('Métrica de posição inválida:', metrica)
+          return
+        }
+
+        resultados.append(
+          $('<button>', {
+            type: 'button',
+            class: 'metric-chip',
+            'aria-pressed': 'false'
+          })
+            .attr('data-metrica-id', metrica.id)
+            .text(metrica.descricao)
+        )
+      })
+
+      if (resultados.children('.metric-chip').length === 0) {
+        resultados.append(
+          $('<p>', { class: 'metric-list-message error', role: 'status' })
+            .text('Não foi possível carregar as métricas da posição.')
+        )
+      }
+    },
+    error: function(erro) {
+      if (pedidoId !== pedidoMetricasPosicaoAtual
+          || posicaoId !== posicaoSelecionadaId
+          || $('#porPosicaoMetricas').attr('aria-pressed') !== 'true') return
+
+      console.error('Erro ao carregar métricas da posição:', erro)
+      resultados.empty().append(
+        $('<p>', { class: 'metric-list-message' + (erro.status === 404 ? '' : ' error'), role: 'status' })
+          .text(erro.status === 404
+            ? 'Não existem métricas para esta posição.'
+            : 'Não foi possível carregar as métricas da posição.')
+      )
+    }
+  })
+}
+
+
+function getSubmetricasByMetrica(metricaId, resultados, metricaChip){
+  const pedidoId = ++pedidoSubmetricasAtual
+  const lista = $('<div>', {
+    class: 'submetric-list',
+    role: 'group',
+    'aria-label': 'Submétricas da métrica selecionada',
+    'aria-live': 'polite'
+  }).append(
+    $('<p>', { class: 'metric-list-message', role: 'status' })
+      .text('A carregar submétricas...')
+  )
+  resultados.append(lista)
+
+  $.ajax({
+    url: url + '/submetricas/metrica/' + encodeURIComponent(metricaId),
+    method: 'GET',
+    success: function(submetricas) {
+      if (pedidoId !== pedidoSubmetricasAtual
+          || !$.contains(document, metricaChip[0])
+          || metricaChip.attr('aria-pressed') !== 'true') return
+
+      lista.empty()
+
+      if (!Array.isArray(submetricas)) {
+        console.error('A resposta das submétricas não é uma lista:', submetricas)
+        lista.append(
+          $('<p>', { class: 'metric-list-message error', role: 'status' })
+            .text('Não foi possível carregar as submétricas.')
+        )
+        return
+      }
+
+      if (submetricas.length === 0) {
+        lista.append(
+          $('<p>', { class: 'metric-list-message', role: 'status' })
+            .text('Não existem submétricas para esta métrica.')
+        )
+        return
+      }
+
+      submetricas.forEach(function(submetrica) {
+        if (submetrica.id === undefined || typeof submetrica.descricao !== 'string') {
+          console.error('Submétrica inválida:', submetrica)
+          return
+        }
+
+        lista.append(
+          $('<button>', {
+            type: 'button',
+            class: 'submetric-chip',
+            'aria-pressed': 'false'
+          })
+            .attr('data-submetrica-id', submetrica.id)
+            .text(submetrica.descricao)
+        )
+      })
+
+      if (lista.children('.submetric-chip').length === 0) {
+        lista.append(
+          $('<p>', { class: 'metric-list-message error', role: 'status' })
+            .text('Não foi possível carregar as submétricas.')
+        )
+      }
+    },
+    error: function(erro) {
+      if (pedidoId !== pedidoSubmetricasAtual
+          || !$.contains(document, metricaChip[0])
+          || metricaChip.attr('aria-pressed') !== 'true') return
+
+      console.error('Erro ao carregar submétricas:', erro)
+      lista.empty().append(
+        $('<p>', { class: 'metric-list-message' + (erro.status === 404 ? '' : ' error'), role: 'status' })
+          .text(erro.status === 404
+            ? 'Não existem submétricas para esta métrica.'
+            : 'Não foi possível carregar as submétricas.')
+      )
+    }
+  })
 }
 
 
 $(function () {
   atualizarPeriodo();
   mostrarListaJogadores('titulares');
+  getMetricasGerais();
+
+  $('#todasMetricas').on('click', function () {
+    const botao = $(this)
+    const abrir = botao.attr('aria-expanded') !== 'true'
+    botao.attr('aria-expanded', String(abrir))
+    $('#categoriasMetricas').prop('hidden', !abrir)
+    $('#porPosicaoMetricas').attr('aria-pressed', 'false')
+    $('#metricasPosicao').prop('hidden', true).empty()
+
+    if (abrir && !categoriasMetricasCarregadas) {
+      getCategoriasMetricas()
+    }
+  })
+
+  $('#porPosicaoMetricas').on('click', function () {
+    if (posicaoSelecionadaId === null) return
+
+    if ($(this).attr('aria-pressed') !== 'true') {
+      $('.metric-chip').attr('aria-pressed', 'false')
+      $('.submetric-list').remove()
+      pedidoSubmetricasAtual++
+    }
+    $(this).attr('aria-pressed', 'true')
+    $('#todasMetricas').attr('aria-expanded', 'false')
+    $('#categoriasMetricas').prop('hidden', true)
+    getMetricasByPosicao(posicaoSelecionadaId)
+  })
+
+  $('#listaCategoriasMetricas').on('click', '.metric-category-chip', function () {
+    const categoria = $(this)
+    const jaAberta = categoria.attr('aria-expanded') === 'true'
+    $('.metric-category-chip').attr('aria-expanded', 'false')
+    $('#metricasDaCategoria').prop('hidden', true).empty()
+    $('.submetric-list').remove()
+    pedidoSubmetricasAtual++
+
+    if (!jaAberta) {
+      categoria.attr('aria-expanded', 'true')
+      getMetricasByCategoria(categoria.attr('data-categoria-id'))
+    }
+  })
+
+  $('.actions-sidebar').on('click', '.quick-action-chip, .metric-chip', function () {
+    const chip = $(this)
+    const selecionado = chip.attr('aria-pressed') === 'true'
+    $('.quick-action-chip, .metric-chip').attr('aria-pressed', 'false')
+    $('.submetric-chip').attr('aria-pressed', 'false')
+    $('.submetric-list').remove()
+    pedidoSubmetricasAtual++
+
+    if (selecionado) return
+
+    chip.attr('aria-pressed', 'true')
+
+    if (!chip.hasClass('metric-chip')) return
+
+    getSubmetricasByMetrica(
+      chip.attr('data-metrica-id'),
+      chip.closest('.category-metrics'),
+      chip
+    )
+  })
+
+  $('.actions-sidebar').on('click', '.submetric-chip', function () {
+    const chip = $(this)
+    const selecionado = chip.attr('aria-pressed') === 'true'
+    chip.attr('aria-pressed', String(!selecionado))
+  })
 
   $('.player-list').on('click', '.player-option', function () {
     const botao = $(this)
@@ -183,17 +619,40 @@ $(function () {
     $('.player-option').removeClass('is-selected').attr('aria-pressed', 'false')
 
     if (jaSelecionado) {
+      posicaoSelecionadaId = null
+      pedidoMetricasPosicaoAtual++
+      $('#porPosicaoMetricas').prop('disabled', true).attr('aria-pressed', 'false')
+      $('#metricasPosicao').prop('hidden', true).empty()
+      $('.metric-chip').attr('aria-pressed', 'false')
+      $('.submetric-list').remove()
+      pedidoSubmetricasAtual++
       $('#jogadorSelecionado').text('Nenhum jogador selecionado')
       return
     }
 
     botao.addClass('is-selected').attr('aria-pressed', 'true')
+    posicaoSelecionadaId = botao.data('posicaoId') ?? null
+    pedidoMetricasPosicaoAtual++
+    $('#porPosicaoMetricas')
+      .prop('disabled', posicaoSelecionadaId === null)
+      .attr('aria-pressed', String(posicaoSelecionadaId !== null))
+    $('#todasMetricas').attr('aria-expanded', 'false')
+    $('#categoriasMetricas').prop('hidden', true)
+    $('.metric-chip').attr('aria-pressed', 'false')
+    $('.submetric-list').remove()
+    pedidoSubmetricasAtual++
+    $('#metricasPosicao').prop('hidden', true).empty()
 
     const numero = botao.find('.player-number').text()
     const nome = botao.find('.player-name').text()
     const posicao = botao.find('.player-position').text()
     $('#jogadorSelecionado').text('#' + numero + ' ' + nome + ' · ' + posicao)
 
-    const jogadorId = $(this).data("jogadorId");
+    if (posicaoSelecionadaId !== null) {
+      getMetricasByPosicao(posicaoSelecionadaId)
+    } else {
+      console.error('O jogador selecionado não tem uma posição associada.')
+    }
+
   })
 });
