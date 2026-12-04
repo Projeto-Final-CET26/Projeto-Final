@@ -102,6 +102,8 @@ const listasCarregadas = { titulares: false, suplentes: false }
 let posicaoSelecionadaId = null
 let pedidoMetricasPosicaoAtual = 0
 
+
+//ALIMENTA A SIDEBAR DA DIREITA, DEPENDENDO SE SÃO TITULARES OU SUPLENTES
 function mostrarListaJogadores(tipo) {
   const titulares = tipo === 'titulares'
   const grupo = titulares ? 'Titulares' : 'Suplentes'
@@ -242,6 +244,7 @@ function getMetricasGerais(){
 let categoriasMetricasCarregadas = false
 let pedidoSubmetricasAtual = 0
 
+//ALIMENTA DINÂMICAMENTE AS CATEGORIAS DAS MÉTRICAS TENDO EM CONTA O DESPORTO A SER ANALISADO
 function getCategoriasMetricas(){
   const lista = $('#listaCategoriasMetricas')
   lista.empty().append(
@@ -311,7 +314,7 @@ function getCategoriasMetricas(){
   })
 }
 
-
+//MOSTRA NA SIDEBAR DIREITA EM "TODAS" AS MÉTRICAS ORGANIZADAS POR categoriaId
 function getMetricasByCategoria(categoriaId){
   const resultados = $('#metricasDaCategoria')
   resultados.prop('hidden', false).empty().append(
@@ -382,6 +385,7 @@ function getMetricasByCategoria(categoriaId){
   })
 }
 
+//MOSTRA NA SIDEBAR DIREITA EM "POR POSIÇÃO" AS MÉTRICAS DA POSIÇÃO DO JOGADOR SELECIONADO
 function getMetricasByPosicao(posicaoId){
   const pedidoId = ++pedidoMetricasPosicaoAtual
   const resultados = $('#metricasPosicao')
@@ -457,7 +461,7 @@ function getMetricasByPosicao(posicaoId){
   })
 }
 
-
+//SEMPRE QUE SE CLICA NUMA MÉTRICA CHAMA-SE ESTA FUNÇÃO PARA MOSTRAR AS SUBMETRICAS ASSOCIADAS
 function getSubmetricasByMetrica(metricaId, resultados, metricaChip){
   const pedidoId = ++pedidoSubmetricasAtual
   const lista = $('<div>', {
