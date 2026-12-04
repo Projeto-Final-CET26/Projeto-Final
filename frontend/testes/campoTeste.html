@@ -50,8 +50,119 @@
                 <button type="button" class="btn btn-success" onclick="atualizarPeriodo()" id="btnPeriodo">Atualizar Período</button>
                 <button type="button" class="btn btn-warning" onclick="voltarPeriodo()">Voltar Período</button>
             </div>
-            <div id="tempo" class="fs-4 fw-bold">0</div>
-            <div id="periodo" class="fs-5"></div>
+            <div class="time-controls-container">
+                <input type="range" class="time-slider" id="sliderTempo" min="0" max="2700" value="0" aria-label="Deslizar para navegar no tempo do jogo">
+                <div class="time-display-container">
+                    <div id="tempo" class="fs-4 fw-bold">0</div>
+                    <div id="periodo" class="fs-5"></div>
+                </div>
+            </div>
+            
+            <div class="pitch-container" role="region" aria-label="Campo de futebol interativo">
+                <svg class="football-pitch" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet">
+                    <!-- Linhas do campo -->
+                    <line x1="0" y1="0" x2="1200" y2="0" stroke="#fff" stroke-width="3"/>
+                    <line x1="1200" y1="0" x2="1200" y2="800" stroke="#fff" stroke-width="3"/>
+                    <line x1="1200" y1="800" x2="0" y2="800" stroke="#fff" stroke-width="3"/>
+                    <line x1="0" y1="800" x2="0" y2="0" stroke="#fff" stroke-width="3"/>
+                    
+                    <!-- Linha do meio -->
+                    <line x1="600" y1="0" x2="600" y2="800" stroke="#fff" stroke-width="3"/>
+                    
+                    <!-- Círculo central -->
+                    <circle cx="600" cy="400" r="90" fill="none" stroke="#fff" stroke-width="3"/>
+                    <circle cx="600" cy="400" r="6" fill="#fff"/>
+                    
+                    <!-- Área esquerda -->
+                    <rect x="0" y="250" width="200" height="300" fill="none" stroke="#fff" stroke-width="3"/>
+                    <rect x="0" y="300" width="100" height="200" fill="none" stroke="#fff" stroke-width="3"/>
+                    <circle cx="150" cy="400" r="20" fill="none" stroke="#fff" stroke-width="3"/>
+                    
+                    <!-- Área direita -->
+                    <rect x="1000" y="250" width="200" height="300" fill="none" stroke="#fff" stroke-width="3"/>
+                    <rect x="1100" y="300" width="100" height="200" fill="none" stroke="#fff" stroke-width="3"/>
+                    <circle cx="1050" cy="400" r="20" fill="none" stroke="#fff" stroke-width="3"/>
+                </svg>
+                
+                <div class="pitch-players" id="campoJogadores" aria-label="Posições dos jogadores no campo"></div>
+            </div>
+
+            <!-- Histórico de Registos -->
+            <section class="match-history" aria-labelledby="historicoTitulo">
+                <header class="match-history-header">
+                    <h2 id="historicoTitulo">Histórico de Registos</h2>
+                    <button type="button" class="btn-refresh-history" id="btnAtualizarHistorico" aria-label="Atualizar histórico">
+                        <span>⟳</span>
+                    </button>
+                </header>
+                <div class="history-list" id="listaHistorico" aria-live="polite" aria-label="Lista de registos de métricas">
+                    <p class="history-message">A carregar histórico...</p>
+                </div>
+            </section>
+
+            <!-- Modal de Edição de Registo -->
+            <div class="modal-overlay" id="modalEditarRegisto" hidden>
+                <div class="modal-content" role="dialog" aria-labelledby="modalTitulo">
+                    <header class="modal-header">
+                        <h2 id="modalTitulo">Editar Registo</h2>
+                        <button type="button" class="modal-close" id="btnFecharModal" aria-label="Fechar modal">
+                            ✕
+                        </button>
+                    </header>
+                    <div class="modal-body">
+                        <div class="edit-info">
+                            <p><strong>Jogador:</strong> <span id="editJogadorInfo">—</span></p>
+                            <p><strong>Período:</strong> <span id="editPeriodoInfo">—</span></p>
+                            <p><strong>Tempo:</strong> <span id="editTempoInfo">—</span></p>
+                        </div>
+                        <div class="edit-status">
+                            <label for="editStatus">Resultado:</label>
+                            <div class="status-buttons" role="group">
+                                <button type="button" class="btn-edit-status btn-sucesso" id="btnEditSucesso" data-status="S">
+                                    ✓ Sucesso
+                                </button>
+                                <button type="button" class="btn-edit-status btn-insucesso" id="btnEditInsucesso" data-status="N">
+                                    ✗ Insucesso
+                                </button>
+                                <button type="button" class="btn-edit-status btn-na" id="btnEditNA" data-status="N/A">
+                                    — N/A
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="btnCancelarEdicao">Cancelar</button>
+                        <button type="button" class="btn btn-primary" id="btnGuardarEdicao">Guardar Alterações</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal de Confirmação de Eliminação de Registo -->
+            <div class="modal-overlay" id="modalEliminarRegisto" hidden>
+                <div class="modal-content" role="dialog" aria-labelledby="modalEliminarTitulo">
+                    <header class="modal-header">
+                        <h2 id="modalEliminarTitulo">Eliminar Registo</h2>
+                        <button type="button" class="modal-close" id="btnFecharModalEliminar" aria-label="Fechar modal">
+                            ✕
+                        </button>
+                    </header>
+                    <div class="modal-body">
+                        <div class="edit-info">
+                            <p><strong>Jogador:</strong> <span id="eliminarJogadorInfo">—</span></p>
+                            <p><strong>Período:</strong> <span id="eliminarPeriodoInfo">—</span></p>
+                            <p><strong>Tempo:</strong> <span id="eliminarTempoInfo">—</span></p>
+                            <p><strong>Resultado:</strong> <span id="eliminarResultadoInfo">—</span></p>
+                        </div>
+                        <p class="mt-3 mb-0" style="color: #d32f2f; font-weight: 500;">
+                            Tem a certeza que deseja eliminar este registo? Esta ação não pode ser desfeita.
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="btnCancelarEliminacao">Cancelar</button>
+                        <button type="button" class="btn btn-danger" id="btnConfirmarEliminacao">Eliminar</button>
+                    </div>
+                </div>
+            </div>
         </main>
 
         <aside class="actions-sidebar" aria-label="Ações e métricas do jogo">
@@ -89,6 +200,32 @@
                 </div>
                 <div class="category-metrics metric-position-results" id="metricasPosicao"
                     role="group" aria-label="Métricas da posição selecionada" aria-live="polite" hidden></div>
+                
+                <section class="registo-metrica-card" id="registoMetricaSection" hidden aria-labelledby="registoMetricaTitulo">
+                    <header class="action-card-heading">
+                        <h3 id="registoMetricaTitulo">Registar Métrica</h3>
+                    </header>
+                    <div class="registo-metrica-info">
+                        <p class="registo-metrica-label">
+                            <span id="metricaSelecionada">—</span>
+                            <span id="submetricaSelecionada" style="display:none;"> › <span id="submetricaNome">—</span></span>
+                        </p>
+                        <div id="registoSubmetricasContainer"></div>
+                        <p class="registo-tempo">Tempo: <strong id="tempoRegisto">00:00</strong></p>
+                    </div>
+                    <div class="registo-botoes" role="group" aria-label="Resultado da ação">
+                        <button type="button" class="btn-registo btn-sucesso" id="btnSucesso" aria-label="Registar com sucesso">
+                            ✓ Sucesso
+                        </button>
+                        <button type="button" class="btn-registo btn-insucesso" id="btnInsucesso" aria-label="Registar sem sucesso">
+                            ✗ Insucesso
+                        </button>
+                        <button type="button" class="btn-registo btn-na" id="btnNA" aria-label="Registar como não aplicável">
+                            — N/A
+                        </button>
+                    </div>
+                    <div id="mensagemRegistoMetrica" class="registo-mensagem" aria-live="polite" hidden></div>
+                </section>
             </section>
         </aside>
     </div>
@@ -96,5 +233,6 @@
     <script src="https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="campoTeste.js"></script>
+    <script src="campoFuncoes.js"></script>
 </body>
 </html>

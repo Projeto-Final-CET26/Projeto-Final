@@ -456,3 +456,72 @@ def apagar(pos_met_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Posição Métrica não encontrada.")
     db.delete(pos_met)
     db.commit()
+
+
+@router.post("/metricas/registo", response_model=RegistoMetricasOut, status_code=201)
+def registar_metrica(dados: RegistoMetricasIn, db: Session = Depends(get_db)):
+    """
+    Registar uma métrica durante o jogo.
+    Cria um registo de métrica associado ao jogador, posição e momento do jogo.
+    """
+    # Excluir submetrica_id do modelo antes de criar o registo
+    dados_dict = dados.model_dump(exclude={'submetrica_id'})
+    reg_metrica = RegistoMetricas(**dados_dict)
+    db.add(reg_metrica)
+    db.commit()
+    db.refresh(reg_metrica)
+    
+    if dados.submetrica_id:
+        reg_submetrica = RegistoSubMetricas(
+            registo_metrica_id=reg_metrica.id,
+            submetrica_id=dados.submetrica_id
+        )
+        db.add(reg_submetrica)
+        db.commit()
+    
+    return reg_metrica
+
+
+@router.get("/metricas/registo/jogo/{jogo_id}", response_model=list[RegistoMetricasOut])
+def listar_registos_jogo(jogo_id: int, db: Session = Depends(get_db)):
+    """
+    Listar todos os registos de métricas de um jogo específico.
+    """
+    registos = db.query(RegistoMetricas).filter(RegistoMetricas.jogo_id == jogo_id).order_by(RegistoMetricas.id.desc()).all()
+    return registos
+
+
+@router.put("/metricas/registo/{registo_id}", response_model=RegistoMetricasOut)
+def atualizar_registo(registo_id: int, dados: RegistoMetricasIn, db: Session = Depends(get_db)):
+    """
+    Atualizar um registo de métrica existente.
+    """
+    registo = db.query(RegistoMetricas).filter(RegistoMetricas.id == registo_id).first()
+    if not registo:
+        raise HTTPException(status_code=404, detail="Registo de métrica não encontrado.")
+    
+    # Atualizar os campos (excluindo o id)
+    dados_dict = dados.model_dump(exclude={'submetrica_id'})
+    for key, value in dados_dict.items():
+        setattr(registo, key, value)
+    
+    db.commit()
+    db.refresh(registo)
+    return registo
+
+
+@router.delete("/metricas/registo/{registo_id}", status_code=204)
+def deletar_registo(registo_id: int, db: Session = Depends(get_db)):
+    """
+    Deletar um registo de métrica.
+    """
+    registo = db.query(RegistoMetricas).filter(RegistoMetricas.id == registo_id).first()
+    if not registo:
+        raise HTTPException(status_code=404, detail="Registo de métrica não encontrado.")
+    
+    # Deletar registos de submétricas associadas
+    db.query(RegistoSubMetricas).filter(RegistoSubMetricas.registo_metrica_id == registo_id).delete()
+    
+    db.delete(registo)
+    db.commit()
+
