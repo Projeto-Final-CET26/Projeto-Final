@@ -388,7 +388,7 @@ let categoriasMetricasCarregadas = false
 let pedidoSubmetricasAtual = 0
 let pedidoEdicaoAtual = 0
 let pedidoMetricasEdicaoAtual = 0
-let pedidoSubmetricasEdicaoAtual = 0
+let pedidoHistoricoAtual = 0
 let submetricasEdicaoCarregadas = false
 let posicoesOriginaisEdicao = null
 let posicoesEdicao = []
@@ -750,15 +750,18 @@ function mostrarMensagemRegisto(mensagem, sucesso) {
 }
 
 function carregarHistoricoRegistos(){
+  const pedidoId = ++pedidoHistoricoAtual
   const lista = $('#listaHistorico')
   lista.empty().append(
     $('<p>', { class: 'history-message' }).text('A carregar histórico...')
   )
 
-  $.ajax({
+  return $.ajax({
     type: 'GET',
     url: url + '/registo_metricas/jogo/' + jogo_id,
+    cache: false,
     success: function (registos) {
+      if (pedidoId !== pedidoHistoricoAtual) return
       lista.empty()
 
       if (!Array.isArray(registos)) {
@@ -789,6 +792,15 @@ function carregarHistoricoRegistos(){
             : { texto: 'N/A', classe: 'na' }
         const item = $('<article>', { class: 'history-item' })
         const acoes = $('<div>', { class: 'history-actions' })
+        const botaoEditar = $('<button>', {
+          type: 'button',
+          class: 'btn-history-action edit',
+          'data-registo-id': registo.id,
+          'aria-label': 'Editar registo'
+        }).append($('<i>', { class: 'fa fa-pencil', 'aria-hidden': 'true' }))
+          .on('click', function() {
+            abrirModalEditarRegisto(registo.id)
+          })
 
         item.append(
           $('<span>', { class: 'history-time' })
@@ -802,12 +814,7 @@ function carregarHistoricoRegistos(){
         )
 
         acoes.append(
-          $('<button>', {
-            type: 'button',
-            class: 'btn-history-action edit',
-            'data-registo-id': registo.id,
-            'aria-label': 'Editar registo'
-          }).append($('<i>', { class: 'fa fa-pencil', 'aria-hidden': 'true' })),
+          botaoEditar,
           $('<button>', {
             type: 'button',
             class: 'btn-history-action delete',
@@ -820,6 +827,7 @@ function carregarHistoricoRegistos(){
       })
     },
     error: function (xhr) {
+      if (pedidoId !== pedidoHistoricoAtual) return
       console.error('Erro ao carregar o histórico:', xhr)
       lista.empty().append(
         $('<p>', { class: 'history-message error' })
@@ -833,6 +841,7 @@ function getRegistoMetrica(registo_metrica_id) {
   return $.ajax({
     type: 'GET',
     url: url + '/registo_metricas/' + registo_metrica_id,
+    cache: false,
     dataType: 'json'
   })
 }
@@ -845,10 +854,12 @@ function getAllJogadores() {
   })
 }
 
-function getRegistoSubmetricas() {
+function getRegistoSubmetricas(registoMetricaId) {
   return $.ajax({
     type: 'GET',
     url: url + '/registo_submetricas',
+    data: { registo_metrica_id: registoMetricaId },
+    cache: false,
     dataType: 'json'
   })
 }
@@ -923,8 +934,12 @@ function abrirModalEditarRegisto(registoId) {
   $('#editCategoriasMetricas').empty().append(
     $('<p>', { class: 'metric-list-message', role: 'status' }).text('A carregar categorias...')
   )
-  $('#editMetricasDaCategoria').empty()
-  $('#editSubmetricas').empty()
+  $('#editMetricasDaCategoria').empty().append(
+    $('<p>', { class: 'metric-list-message', role: 'status' }).text('A carregar a métrica...')
+  )
+  $('#editSubmetricas').empty().append(
+    $('<p>', { class: 'metric-list-message', role: 'status' }).text('A carregar submétricas...')
+  )
   posicoesOriginaisEdicao = null
   posicoesEdicao = []
   indicePosicaoEdicao = 0
@@ -936,7 +951,7 @@ function abrirModalEditarRegisto(registoId) {
   $.when(
     getRegistoMetrica(registoId),
     getAllJogadores(),
-    getRegistoSubmetricas(),
+    getRegistoSubmetricas(registoId),
     $.getJSON(url + '/coordenadas_metricas')
   ).done(function(registoResposta, jogadoresResposta, relacoesResposta, coordenadasResposta) {
     if (pedidoId !== pedidoEdicaoAtual) return
@@ -949,6 +964,10 @@ function abrirModalEditarRegisto(registoId) {
       console.error('Resposta inválida ao carregar os dados para edição.')
       $('#editJogador').empty().append($('<option>').text('Não foi possível carregar os dados.'))
       $('#editPosicaoTexto').text('Não foi possível carregar a posição. Fecha e tenta novamente.')
+      $('#editMetricasDaCategoria, #editSubmetricas').empty().append(
+        $('<p>', { class: 'metric-list-message error', role: 'status' })
+          .text('Não foi possível carregar os dados deste registo.')
+      )
       return
     }
 
@@ -1016,6 +1035,10 @@ function abrirModalEditarRegisto(registoId) {
       $('<p>', { class: 'metric-list-message error', role: 'status' })
         .text('Não foi possível carregar os dados do registo.')
     )
+    $('#editMetricasDaCategoria, #editSubmetricas').empty().append(
+      $('<p>', { class: 'metric-list-message error', role: 'status' })
+        .text('Não foi possível carregar os dados deste registo.')
+    )
   })
 }
 
@@ -1047,6 +1070,12 @@ function carregarCategoriasEdicao(metricaId, submetricasSelecionadas, pedidoId) 
           .text(categoria.desc)
       )
     })
+    $('#editMetricasDaCategoria').empty().append(
+      $('<p>', { class: 'metric-list-message', role: 'status' }).text('A localizar a métrica...')
+    )
+    $('#editSubmetricas').empty().append(
+      $('<p>', { class: 'metric-list-message', role: 'status' }).text('A carregar submétricas...')
+    )
 
     function procurarCategoria(indice) {
       if (pedidoId !== pedidoEdicaoAtual) return
@@ -1054,6 +1083,10 @@ function carregarCategoriasEdicao(metricaId, submetricasSelecionadas, pedidoId) 
         lista.append(
           $('<p>', { class: 'metric-list-message error', role: 'status' })
             .text('Não foi encontrada a categoria da métrica.')
+        )
+        $('#editMetricasDaCategoria, #editSubmetricas').empty().append(
+          $('<p>', { class: 'metric-list-message error', role: 'status' })
+            .text('Não foi possível localizar as submétricas da métrica.')
         )
         return
       }
@@ -1096,6 +1129,10 @@ function carregarCategoriasEdicao(metricaId, submetricasSelecionadas, pedidoId) 
           $('<p>', { class: 'metric-list-message error', role: 'status' })
             .text('Não foi possível carregar as categorias.')
         )
+        $('#editMetricasDaCategoria, #editSubmetricas').empty().append(
+          $('<p>', { class: 'metric-list-message error', role: 'status' })
+            .text('Não foi possível carregar as submétricas.')
+        )
       })
     }
 
@@ -1106,6 +1143,10 @@ function carregarCategoriasEdicao(metricaId, submetricasSelecionadas, pedidoId) 
     $('#editCategoriasMetricas').empty().append(
       $('<p>', { class: 'metric-list-message error', role: 'status' })
         .text('Não foi possível carregar as categorias.')
+    )
+    $('#editMetricasDaCategoria, #editSubmetricas').empty().append(
+      $('<p>', { class: 'metric-list-message error', role: 'status' })
+        .text('Não foi possível carregar as submétricas.')
     )
   })
 }
@@ -1169,7 +1210,6 @@ function renderizarMetricasEdicao(metricas, metricaSelecionadaId, submetricasSel
 }
 
 function carregarSubmetricasEdicao(metricaId, submetricasSelecionadas, pedidoId) {
-  const pedidoIdSubmetricas = ++pedidoSubmetricasEdicaoAtual
   submetricasEdicaoCarregadas = false
   const lista = $('#editSubmetricas').empty().append(
     $('<p>', { class: 'metric-list-message', role: 'status' }).text('A carregar submétricas...')
@@ -1178,9 +1218,11 @@ function carregarSubmetricasEdicao(metricaId, submetricasSelecionadas, pedidoId)
   $.ajax({
     url: url + '/submetricas/metrica/' + encodeURIComponent(metricaId),
     method: 'GET',
+    cache: false,
     dataType: 'json'
   }).done(function(submetricas) {
-    if (pedidoId !== pedidoEdicaoAtual || pedidoIdSubmetricas !== pedidoSubmetricasEdicaoAtual) return
+    if (pedidoId !== pedidoEdicaoAtual
+        || Number($('#editMetricasDaCategoria .metric-chip[aria-pressed="true"]').attr('data-metrica-id')) !== Number(metricaId)) return
     lista.empty()
     if (!Array.isArray(submetricas)) {
       console.error('A resposta das submétricas para edição não é uma lista:', submetricas)
@@ -1218,7 +1260,8 @@ function carregarSubmetricasEdicao(metricaId, submetricasSelecionadas, pedidoId)
       )
     })
   }).fail(function(xhr) {
-    if (pedidoId !== pedidoEdicaoAtual || pedidoIdSubmetricas !== pedidoSubmetricasEdicaoAtual) return
+    if (pedidoId !== pedidoEdicaoAtual
+        || Number($('#editMetricasDaCategoria .metric-chip[aria-pressed="true"]').attr('data-metrica-id')) !== Number(metricaId)) return
     if (xhr.status === 404 && submetricasSelecionadas.length === 0) {
       submetricasEdicaoCarregadas = true
     } else {
@@ -1330,6 +1373,7 @@ function registarSubmetrica(submetricaId, registoMetricaId) {
       registo_metrica_id: registoMetricaId
     })
   })
+
 }
 
 function mostrarFeedbackRegisto(mensagem, erro) {
@@ -1464,9 +1508,17 @@ async function submeterRegistoMetrica() {
   }
 
   if (coordenadasMetrica === posicao) limparPosicaoMetrica()
-  carregarHistoricoRegistos()
+  let erroAtualizarHistorico = false
+  try {
+    await carregarHistoricoRegistos()
+  } catch (xhr) {
+    console.error('A métrica foi registada, mas o histórico não foi atualizado:', xhr)
+    erroAtualizarHistorico = true
+  }
   if (falhas.length) {
     mostrarFeedbackRegisto(`Registo #${registoMetricaId} criado, mas falhou: ${falhas.join(', ')}. Não voltes a registar a mesma ação.`, true)
+  } else if (erroAtualizarHistorico) {
+    mostrarFeedbackRegisto('Métrica registada, mas não foi possível atualizar o histórico.', true)
   } else {
     mostrarFeedbackRegisto('Métrica registada com sucesso' + (posicao ? ', com posição.' : '.'), false)
   }
@@ -1754,10 +1806,6 @@ $(function () {
     if (tempoSegundos !== null) {
       $(this).val(formatarMmSs(tempoSegundos))
     }
-  })
-
-  $('#listaHistorico').on('click', '.btn-history-action.edit', function () {
-    abrirModalEditarRegisto($(this).attr('data-registo-id'))
   })
 
   $('#listaHistorico').on('click', '.btn-history-action.delete', function () {
