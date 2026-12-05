@@ -132,6 +132,8 @@ function atualizarJogadorNoCampo(numeroJogador) {
 
 // Event listener para cliques nos jogadores do campo
 $(document).on('click', '.player-badge', function() {
+  limparPosicaoMetrica();
+  $('#seccaoPosicaoMetrica').prop('hidden', true);
   const badge = $(this);
   const numeroJogador = badge.attr('data-numero-camisola');
   const jaSelecionado = badge.attr('aria-pressed') === 'true';
