@@ -47,8 +47,7 @@
             <div class="d-flex flex-wrap gap-2 mb-3">
                 <button type="button" class="btn btn-primary" onclick="iniciarCronometro()">Iniciar</button>
                 <button type="button" class="btn btn-secondary" onclick="pausarCronometro()">Pausar</button>
-                <button type="button" class="btn btn-success" onclick="atualizarPeriodo()" id="btnPeriodo">Atualizar Período</button>
-                <button type="button" class="btn btn-warning" onclick="voltarPeriodo()">Voltar Período</button>
+                <button type="button" class="btn btn-primary" onclick="reiniciarCronometro()">Reiniciar Cronometro</button>
             </div>
             <div class="time-controls-container">
                 <input type="range" class="time-slider" id="sliderTempo" min="0" max="2700" value="0" aria-label="Deslizar para navegar no tempo do jogo">
@@ -56,6 +55,7 @@
                     <div id="tempo" class="fs-4 fw-bold">0</div>
                     <div id="periodo" class="fs-5"></div>
                 </div>
+                <p id="erroCronometro" class="text-danger small mb-0 order-3" role="status" hidden></p>
             </div>
             
             <div class="pitch-container" role="region" aria-label="Campo de futebol interativo">
