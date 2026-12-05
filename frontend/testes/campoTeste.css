@@ -215,8 +215,8 @@ body {
 
 .match-content {
     min-height: 100vh;
-    margin-left: 310px;
-    margin-right: 355px;
+    margin-left: 350px;
+    margin-right: 500px;
     padding: 32px;
     display: flex;
     flex-direction: column;
@@ -392,6 +392,7 @@ body {
 }
 
 @media (max-width: 900px) {
+@media (max-width: 1400px) {
     .players-sidebar {
         position: relative;
         width: 100%;
@@ -873,7 +874,7 @@ body {
     border: 1px solid #a33b36;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1400px) {
     .players-sidebar {
         position: relative;
         width: 100%;
