@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS `categoria_metricas` (
   CONSTRAINT `FK_categoria_metricas_desportos` FOREIGN KEY (`desporto_id`) REFERENCES `desportos` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=52 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.categoria_metricas: ~0 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.categoria_metricas: ~17 rows (aproximadamente)
 INSERT INTO `categoria_metricas` (`id`, `desc`, `desporto_id`) VALUES
 	(35, 'Ataque', 1),
 	(36, 'Defesa', 1),
@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS `equipa` (
   CONSTRAINT `FK_equipa_desportos` FOREIGN KEY (`desporto_id`) REFERENCES `desportos` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.equipa: ~0 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.equipa: ~5 rows (aproximadamente)
 INSERT INTO `equipa` (`id`, `nome`, `campo_id`, `desporto_id`, `escalao`, `cidade`, `pais`, `ano_fundacao`, `logo_url`) VALUES
 	(1, 'Lusitano FC', 1, 2, '3', 'Évora', 'Portugal', '2026', 'klknlmk'),
 	(2, 'Atlético Lusitano FC', 1, 2, 'Séniores', 'Évora', 'Portugal', '1954', ''),
@@ -314,7 +314,7 @@ CREATE TABLE IF NOT EXISTS `jogo` (
   CONSTRAINT `FK_jogo_equipa_fora` FOREIGN KEY (`equipa_fora`) REFERENCES `equipa` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.jogo: ~2 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.jogo: ~0 rows (aproximadamente)
 INSERT INTO `jogo` (`id`, `epoca_id`, `campo_id`, `equipa_casa`, `equipa_fora`, `pontos_casa`, `pontos_fora`, `data_hora`) VALUES
 	(2, 28, 1, 1, 1, 1, 1, '2026-11-03 09:18:50'),
 	(4, 2, 1, 4, 5, 0, 0, '2026-11-29 15:00:00');
@@ -335,7 +335,7 @@ CREATE TABLE IF NOT EXISTS `jogo_jogadores` (
   CONSTRAINT `FK__equipa_jogo` FOREIGN KEY (`equipa_id`) REFERENCES `equipa` (`id`),
   CONSTRAINT `FK__jogador_jogo` FOREIGN KEY (`jogador_id`) REFERENCES `jogador` (`id`),
   CONSTRAINT `KF_jogo_jogo` FOREIGN KEY (`jogo_id`) REFERENCES `jogo` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- A despejar dados para tabela projeto_final.jogo_jogadores: ~25 rows (aproximadamente)
 INSERT INTO `jogo_jogadores` (`id`, `jogo_id`, `equipa_id`, `jogador_id`, `estatuto`, `numero_camisola`) VALUES
@@ -424,11 +424,89 @@ CREATE TABLE IF NOT EXISTS `metricas` (
   KEY `FK_metricas_categoria_metricas` (`categoria`),
   CONSTRAINT `FK_metricas_categoria_metricas` FOREIGN KEY (`categoria`) REFERENCES `categoria_metricas` (`id`),
   CONSTRAINT `FK_metricas_desportos` FOREIGN KEY (`desporto_id`) REFERENCES `desportos` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=82 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.metricas: ~0 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.metricas: ~79 rows (aproximadamente)
 INSERT INTO `metricas` (`id`, `descricao`, `unidade`, `desporto_id`, `categoria`) VALUES
-	(3, 'Remate', 'qtd', 2, 35);
+	(3, 'Remate', 'qtd', 2, 39),
+	(4, 'Lançamento de 2 pontos', 'qtd', 1, 35),
+	(5, 'Lançamento de 3 pontos', 'qtd', 1, 35),
+	(6, 'Lance livre', 'qtd', 1, 35),
+	(7, 'Assistência', 'qtd', 1, 35),
+	(8, 'Ressalto ofensivo', 'qtd', 1, 35),
+	(9, 'Bloqueio ofensivo', 'qtd', 1, 35),
+	(10, 'Ressalto defensivo', 'qtd', 1, 36),
+	(11, 'Roubo de bola', 'qtd', 1, 36),
+	(12, 'Bloco', 'qtd', 1, 36),
+	(13, 'Desvio de passe', 'qtd', 1, 36),
+	(14, 'Perda de bola', 'qtd', 1, 37),
+	(15, 'Passe', 'qtd', 1, 37),
+	(16, 'Drible', 'qtd', 1, 37),
+	(17, 'Contra-ataque', 'qtd', 1, 37),
+	(18, 'Falta pessoal', 'qtd', 1, 38),
+	(19, 'Falta técnica', 'qtd', 1, 38),
+	(20, 'Falta antidesportiva', 'qtd', 1, 38),
+	(21, 'Falta sofrida', 'qtd', 1, 38),
+	(22, 'Golo', 'qtd', 2, 39),
+	(23, 'Assistência', 'qtd', 2, 39),
+	(24, 'Drible', 'qtd', 2, 39),
+	(25, 'Cruzamento', 'qtd', 2, 39),
+	(26, 'Desmarcação', 'qtd', 2, 39),
+	(27, 'Desarme', 'qtd', 2, 40),
+	(28, 'Corte', 'qtd', 2, 40),
+	(29, 'Interceção', 'qtd', 2, 40),
+	(30, 'Bloqueio de remate', 'qtd', 2, 40),
+	(31, 'Duelo aéreo', 'qtd', 2, 40),
+	(32, 'Duelo individual', 'qtd', 2, 40),
+	(33, 'Defesa de remate', 'qtd', 2, 40),
+	(34, 'Golo sofrido', 'qtd', 2, 40),
+	(35, 'Saída da baliza', 'qtd', 2, 40),
+	(36, 'Passe', 'qtd', 2, 41),
+	(37, 'Passe-chave', 'qtd', 2, 41),
+	(38, 'Passe longo', 'qtd', 2, 41),
+	(39, 'Perda de bola', 'qtd', 2, 41),
+	(40, 'Recuperação de bola', 'qtd', 2, 41),
+	(41, 'Canto', 'qtd', 2, 42),
+	(42, 'Livre', 'qtd', 2, 42),
+	(43, 'Penálti', 'qtd', 2, 42),
+	(44, 'Lançamento de linha lateral', 'qtd', 2, 42),
+	(45, 'Falta', 'qtd', 2, 43),
+	(46, 'Falta sofrida', 'qtd', 2, 43),
+	(47, 'Cartão amarelo', 'qtd', 2, 43),
+	(48, 'Cartão vermelho', 'qtd', 2, 43),
+	(49, 'Fora de jogo', 'qtd', 2, 43),
+	(50, 'Ataque', 'qtd', 3, 44),
+	(51, 'Ataque de segunda linha', 'qtd', 3, 44),
+	(52, 'Largada', 'qtd', 3, 44),
+	(53, 'Bloco', 'qtd', 3, 45),
+	(54, 'Defesa de campo', 'qtd', 3, 45),
+	(55, 'Cobertura de ataque', 'qtd', 3, 45),
+	(56, 'Serviço', 'qtd', 3, 46),
+	(57, 'Ace', 'qtd', 3, 46),
+	(58, 'Receção', 'qtd', 3, 46),
+	(59, 'Distribuição', 'qtd', 3, 46),
+	(60, 'Falta', 'qtd', 3, 47),
+	(61, 'Cartão amarelo', 'qtd', 3, 47),
+	(62, 'Cartão vermelho', 'qtd', 3, 47),
+	(63, 'Erro não forçado', 'qtd', 3, 47),
+	(64, 'Remate', 'qtd', 4, 48),
+	(65, 'Golo', 'qtd', 4, 48),
+	(66, 'Assistência', 'qtd', 4, 48),
+	(67, 'Penetração', 'qtd', 4, 48),
+	(68, 'Livre de 7 metros', 'qtd', 4, 48),
+	(69, 'Desarme', 'qtd', 4, 49),
+	(70, 'Bloco', 'qtd', 4, 49),
+	(71, 'Interceção', 'qtd', 4, 49),
+	(72, 'Defesa de remate', 'qtd', 4, 49),
+	(73, 'Golo sofrido', 'qtd', 4, 49),
+	(74, 'Passe', 'qtd', 4, 50),
+	(75, 'Perda de bola', 'qtd', 4, 50),
+	(76, 'Recuperação de bola', 'qtd', 4, 50),
+	(77, 'Contra-ataque', 'qtd', 4, 50),
+	(78, 'Falta', 'qtd', 4, 51),
+	(79, 'Exclusão de 2 minutos', 'qtd', 4, 51),
+	(80, 'Cartão amarelo', 'qtd', 4, 51),
+	(81, 'Cartão vermelho', 'qtd', 4, 51);
 
 -- A despejar estrutura para tabela projeto_final.metricas_jogo
 DROP TABLE IF EXISTS `metricas_jogo`;
@@ -460,19 +538,268 @@ CREATE TABLE IF NOT EXISTS `metricas_jogo` (
 DROP TABLE IF EXISTS `posicao_metricas`;
 CREATE TABLE IF NOT EXISTS `posicao_metricas` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `posicao_id` int NOT NULL,
+  `posicao_id` int DEFAULT NULL,
   `metrica_id` int NOT NULL,
   `equipa_id` int DEFAULT NULL,
+  `pos_k` int GENERATED ALWAYS AS (ifnull(`posicao_id`,0)) VIRTUAL,
+  `eq_k` int GENERATED ALWAYS AS (ifnull(`equipa_id`,0)) VIRTUAL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_pm` (`eq_k`,`pos_k`,`metrica_id`),
   KEY `fk_pm_posicao` (`posicao_id`),
   KEY `fk_pm_metrica` (`metrica_id`),
   KEY `fk_pm_equipa` (`equipa_id`),
   CONSTRAINT `fk_pm_equipa` FOREIGN KEY (`equipa_id`) REFERENCES `equipa` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_pm_metrica` FOREIGN KEY (`metrica_id`) REFERENCES `metricas` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_pm_posicao` FOREIGN KEY (`posicao_id`) REFERENCES `posicoes` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=446 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.posicao_metricas: ~0 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.posicao_metricas: ~245 rows (aproximadamente)
+INSERT INTO `posicao_metricas` (`id`, `posicao_id`, `metrica_id`, `equipa_id`) VALUES
+	(1, 2, 7, NULL),
+	(2, 1, 7, NULL),
+	(3, 2, 15, NULL),
+	(4, 1, 15, NULL),
+	(5, 2, 16, NULL),
+	(6, 1, 16, NULL),
+	(7, 2, 11, NULL),
+	(8, 1, 11, NULL),
+	(9, 2, 5, NULL),
+	(10, 1, 5, NULL),
+	(11, 2, 4, NULL),
+	(12, 1, 4, NULL),
+	(13, 2, 13, NULL),
+	(14, 1, 13, NULL),
+	(15, 2, 17, NULL),
+	(16, 1, 17, NULL),
+	(17, 3, 4, NULL),
+	(18, 3, 5, NULL),
+	(19, 3, 7, NULL),
+	(20, 3, 16, NULL),
+	(21, 3, 8, NULL),
+	(22, 3, 10, NULL),
+	(23, 3, 11, NULL),
+	(24, 3, 17, NULL),
+	(25, 5, 4, NULL),
+	(26, 4, 4, NULL),
+	(27, 5, 8, NULL),
+	(28, 4, 8, NULL),
+	(29, 5, 10, NULL),
+	(30, 4, 10, NULL),
+	(31, 5, 12, NULL),
+	(32, 4, 12, NULL),
+	(33, 5, 9, NULL),
+	(34, 4, 9, NULL),
+	(35, 5, 13, NULL),
+	(36, 4, 13, NULL),
+	(37, 5, 7, NULL),
+	(38, 4, 7, NULL),
+	(69, 6, 33, NULL),
+	(70, 6, 34, NULL),
+	(71, 6, 35, NULL),
+	(72, 6, 36, NULL),
+	(73, 6, 38, NULL),
+	(74, 6, 39, NULL),
+	(75, 7, 27, NULL),
+	(76, 7, 28, NULL),
+	(77, 7, 29, NULL),
+	(78, 7, 30, NULL),
+	(79, 7, 31, NULL),
+	(80, 7, 32, NULL),
+	(81, 7, 36, NULL),
+	(82, 7, 38, NULL),
+	(83, 7, 39, NULL),
+	(84, 7, 40, NULL),
+	(85, 9, 27, NULL),
+	(86, 8, 27, NULL),
+	(87, 9, 28, NULL),
+	(88, 8, 28, NULL),
+	(89, 9, 29, NULL),
+	(90, 8, 29, NULL),
+	(91, 9, 25, NULL),
+	(92, 8, 25, NULL),
+	(93, 9, 24, NULL),
+	(94, 8, 24, NULL),
+	(95, 9, 36, NULL),
+	(96, 8, 36, NULL),
+	(97, 9, 37, NULL),
+	(98, 8, 37, NULL),
+	(99, 9, 32, NULL),
+	(100, 8, 32, NULL),
+	(101, 9, 40, NULL),
+	(102, 8, 40, NULL),
+	(103, 9, 39, NULL),
+	(104, 8, 39, NULL),
+	(105, 10, 27, NULL),
+	(106, 10, 29, NULL),
+	(107, 10, 28, NULL),
+	(108, 10, 40, NULL),
+	(109, 10, 36, NULL),
+	(110, 10, 38, NULL),
+	(111, 10, 32, NULL),
+	(112, 10, 39, NULL),
+	(113, 11, 36, NULL),
+	(114, 11, 37, NULL),
+	(115, 11, 38, NULL),
+	(116, 11, 40, NULL),
+	(117, 11, 27, NULL),
+	(118, 11, 3, NULL),
+	(119, 11, 24, NULL),
+	(120, 11, 23, NULL),
+	(121, 11, 39, NULL),
+	(122, 12, 37, NULL),
+	(123, 12, 23, NULL),
+	(124, 12, 3, NULL),
+	(125, 12, 24, NULL),
+	(126, 12, 36, NULL),
+	(127, 12, 26, NULL),
+	(128, 12, 39, NULL),
+	(129, 14, 24, NULL),
+	(130, 13, 24, NULL),
+	(131, 29, 24, NULL),
+	(132, 28, 24, NULL),
+	(133, 14, 25, NULL),
+	(134, 13, 25, NULL),
+	(135, 29, 25, NULL),
+	(136, 28, 25, NULL),
+	(137, 14, 3, NULL),
+	(138, 13, 3, NULL),
+	(139, 29, 3, NULL),
+	(140, 28, 3, NULL),
+	(141, 14, 23, NULL),
+	(142, 13, 23, NULL),
+	(143, 29, 23, NULL),
+	(144, 28, 23, NULL),
+	(145, 14, 26, NULL),
+	(146, 13, 26, NULL),
+	(147, 29, 26, NULL),
+	(148, 28, 26, NULL),
+	(149, 14, 37, NULL),
+	(150, 13, 37, NULL),
+	(151, 29, 37, NULL),
+	(152, 28, 37, NULL),
+	(153, 14, 36, NULL),
+	(154, 13, 36, NULL),
+	(155, 29, 36, NULL),
+	(156, 28, 36, NULL),
+	(157, 14, 39, NULL),
+	(158, 13, 39, NULL),
+	(159, 29, 39, NULL),
+	(160, 28, 39, NULL),
+	(161, 14, 32, NULL),
+	(162, 13, 32, NULL),
+	(163, 29, 32, NULL),
+	(164, 28, 32, NULL),
+	(165, 14, 49, NULL),
+	(166, 13, 49, NULL),
+	(167, 29, 49, NULL),
+	(168, 28, 49, NULL),
+	(169, 15, 3, NULL),
+	(170, 15, 26, NULL),
+	(171, 15, 24, NULL),
+	(172, 15, 23, NULL),
+	(173, 15, 31, NULL),
+	(174, 15, 36, NULL),
+	(175, 15, 37, NULL),
+	(176, 15, 39, NULL),
+	(177, 15, 49, NULL),
+	(286, 16, 59, NULL),
+	(287, 16, 56, NULL),
+	(288, 16, 57, NULL),
+	(289, 16, 53, NULL),
+	(290, 16, 54, NULL),
+	(291, 16, 52, NULL),
+	(292, 17, 50, NULL),
+	(293, 17, 51, NULL),
+	(294, 17, 53, NULL),
+	(295, 17, 56, NULL),
+	(296, 17, 57, NULL),
+	(297, 17, 54, NULL),
+	(298, 18, 50, NULL),
+	(299, 18, 58, NULL),
+	(300, 18, 56, NULL),
+	(301, 18, 57, NULL),
+	(302, 18, 54, NULL),
+	(303, 18, 53, NULL),
+	(304, 18, 55, NULL),
+	(305, 19, 50, NULL),
+	(306, 19, 53, NULL),
+	(307, 19, 56, NULL),
+	(308, 19, 57, NULL),
+	(309, 19, 55, NULL),
+	(310, 20, 58, NULL),
+	(311, 20, 54, NULL),
+	(312, 20, 59, NULL),
+	(313, 20, 55, NULL),
+	(334, 21, 72, NULL),
+	(335, 21, 73, NULL),
+	(336, 21, 74, NULL),
+	(337, 21, 75, NULL),
+	(338, 27, 64, NULL),
+	(339, 22, 64, NULL),
+	(340, 27, 66, NULL),
+	(341, 22, 66, NULL),
+	(342, 27, 74, NULL),
+	(343, 22, 74, NULL),
+	(344, 27, 75, NULL),
+	(345, 22, 75, NULL),
+	(346, 27, 77, NULL),
+	(347, 22, 77, NULL),
+	(348, 27, 76, NULL),
+	(349, 22, 76, NULL),
+	(350, 26, 64, NULL),
+	(351, 23, 64, NULL),
+	(352, 26, 66, NULL),
+	(353, 23, 66, NULL),
+	(354, 26, 67, NULL),
+	(355, 23, 67, NULL),
+	(356, 26, 74, NULL),
+	(357, 23, 74, NULL),
+	(358, 26, 75, NULL),
+	(359, 23, 75, NULL),
+	(360, 26, 69, NULL),
+	(361, 23, 69, NULL),
+	(362, 26, 70, NULL),
+	(363, 23, 70, NULL),
+	(364, 26, 71, NULL),
+	(365, 23, 71, NULL),
+	(366, 24, 74, NULL),
+	(367, 24, 66, NULL),
+	(368, 24, 67, NULL),
+	(369, 24, 64, NULL),
+	(370, 24, 75, NULL),
+	(371, 24, 69, NULL),
+	(372, 24, 71, NULL),
+	(373, 24, 76, NULL),
+	(374, 25, 64, NULL),
+	(375, 25, 74, NULL),
+	(376, 25, 75, NULL),
+	(377, 25, 70, NULL),
+	(378, 25, 69, NULL),
+	(421, NULL, 6, NULL),
+	(422, NULL, 14, NULL),
+	(423, NULL, 18, NULL),
+	(424, NULL, 19, NULL),
+	(425, NULL, 20, NULL),
+	(426, NULL, 21, NULL),
+	(427, NULL, 22, NULL),
+	(428, NULL, 45, NULL),
+	(429, NULL, 46, NULL),
+	(430, NULL, 47, NULL),
+	(431, NULL, 48, NULL),
+	(432, NULL, 41, NULL),
+	(433, NULL, 42, NULL),
+	(434, NULL, 43, NULL),
+	(435, NULL, 44, NULL),
+	(436, NULL, 60, NULL),
+	(437, NULL, 61, NULL),
+	(438, NULL, 62, NULL),
+	(439, NULL, 63, NULL),
+	(440, NULL, 65, NULL),
+	(441, NULL, 78, NULL),
+	(442, NULL, 80, NULL),
+	(443, NULL, 81, NULL),
+	(444, NULL, 79, NULL),
+	(445, NULL, 68, NULL);
 
 -- A despejar estrutura para tabela projeto_final.posicoes
 DROP TABLE IF EXISTS `posicoes`;
@@ -555,9 +882,13 @@ CREATE TABLE IF NOT EXISTS `registo_metrica` (
   CONSTRAINT `FK_registo_metrica_jogador` FOREIGN KEY (`jogador_id`) REFERENCES `jogador` (`id`),
   CONSTRAINT `FK_registo_metrica_jogo` FOREIGN KEY (`jogo_id`) REFERENCES `jogo` (`id`),
   CONSTRAINT `FK_registo_metrica_metricas` FOREIGN KEY (`metrica_id`) REFERENCES `metricas` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.registo_metrica: ~0 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.registo_metrica: ~3 rows (aproximadamente)
+INSERT INTO `registo_metrica` (`id`, `jogador_id`, `equipa_id`, `jogo_id`, `metrica_id`, `periodo`, `tempo_segundos`, `sucesso`, `tem_posicao`, `obs`) VALUES
+	(2, 49, 1, 4, 61, 1, 30, 'S', 'N', NULL),
+	(3, 10, 1, 4, 3, 1, 0, 'S', 'S', NULL),
+	(4, 10, 1, 4, 26, 1, 0, 'N', 'S', NULL);
 
 -- A despejar estrutura para tabela projeto_final.registo_submetricas
 DROP TABLE IF EXISTS `registo_submetricas`;
@@ -572,6 +903,8 @@ CREATE TABLE IF NOT EXISTS `registo_submetricas` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- A despejar dados para tabela projeto_final.registo_submetricas: ~0 rows (aproximadamente)
+INSERT INTO `registo_submetricas` (`registo_metrica_id`, `submetrica_id`) VALUES
+	(3, 15);
 
 -- A despejar estrutura para tabela projeto_final.submetricas
 DROP TABLE IF EXISTS `submetricas`;
@@ -585,12 +918,44 @@ CREATE TABLE IF NOT EXISTS `submetricas` (
   KEY `FK_submetricas_equipa` (`equipa_id`),
   CONSTRAINT `FK__metricas__` FOREIGN KEY (`metrica_id`) REFERENCES `metricas` (`id`) ON DELETE CASCADE,
   CONSTRAINT `FK_submetricas_equipa` FOREIGN KEY (`equipa_id`) REFERENCES `equipa` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=39 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.submetricas: ~0 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.submetricas: ~34 rows (aproximadamente)
 INSERT INTO `submetricas` (`id`, `metrica_id`, `descricao`, `equipa_id`) VALUES
 	(5, 3, 'Pontapé de Bicicleta', NULL),
-	(6, 3, 'Cabeçeamento', NULL);
+	(6, 3, 'Cabeçeamento', NULL),
+	(7, 4, 'Bandeja', NULL),
+	(8, 4, 'Meia distância', NULL),
+	(9, 4, 'Afundanço', NULL),
+	(10, 5, 'Do canto', NULL),
+	(11, 5, 'Da frente', NULL),
+	(12, 3, 'Pé direito', NULL),
+	(13, 3, 'Pé esquerdo', NULL),
+	(14, 3, 'Dentro da área', NULL),
+	(15, 3, 'Fora da área', NULL),
+	(16, 36, 'Curto', NULL),
+	(17, 36, 'Em profundidade', NULL),
+	(18, 36, 'Para trás', NULL),
+	(19, 36, 'Lateral', NULL),
+	(20, 25, 'Rasteiro', NULL),
+	(21, 25, 'Alto', NULL),
+	(22, 41, 'Curto', NULL),
+	(23, 41, 'Cruzado', NULL),
+	(24, 42, 'Direto', NULL),
+	(25, 42, 'Indireto', NULL),
+	(26, 33, 'Segura', NULL),
+	(27, 33, 'Para canto', NULL),
+	(28, 50, 'Diagonal', NULL),
+	(29, 50, 'Paralela', NULL),
+	(30, 50, 'Batida no bloco', NULL),
+	(31, 56, 'Flutuante', NULL),
+	(32, 56, 'Em suspensão', NULL),
+	(33, 53, 'Individual', NULL),
+	(34, 53, 'Duplo', NULL),
+	(35, 64, 'Em suspensão', NULL),
+	(36, 64, 'Em apoio', NULL),
+	(37, 64, 'De 9 metros', NULL),
+	(38, 64, 'Da ala', NULL);
 
 -- A despejar estrutura para tabela projeto_final.submetricas_jogo
 DROP TABLE IF EXISTS `submetricas_jogo`;
@@ -640,10 +1005,10 @@ CREATE TABLE IF NOT EXISTS `utilizadores` (
   `primeiro_nome` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0',
   `apelido` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `tipo` int NOT NULL DEFAULT '0',
-  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `password` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `foto_url` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
-  `data_registo` date NOT NULL DEFAULT (CURRENT_DATE),
+  `data_registo` date NOT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_utilizadores_tipo_utilizador` (`tipo`) USING BTREE,
   CONSTRAINT `FK_utilizadores_tipo_utilizador` FOREIGN KEY (`tipo`) REFERENCES `tipo_utilizador` (`id`)
@@ -690,7 +1055,7 @@ CREATE TABLE IF NOT EXISTS `zona_lesao` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.zona_lesao: ~0 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.zona_lesao: ~26 rows (aproximadamente)
 INSERT INTO `zona_lesao` (`id`, `descricao`, `segmento`) VALUES
 	(1, 'Cabeça / Crânio', 'Cabeça e Pescoço'),
 	(2, 'Rosto / Face', 'Cabeça e Pescoço'),
