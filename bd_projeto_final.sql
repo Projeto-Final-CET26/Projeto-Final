@@ -314,7 +314,7 @@ CREATE TABLE IF NOT EXISTS `jogo` (
   CONSTRAINT `FK_jogo_equipa_fora` FOREIGN KEY (`equipa_fora`) REFERENCES `equipa` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.jogo: ~0 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.jogo: ~2 rows (aproximadamente)
 INSERT INTO `jogo` (`id`, `epoca_id`, `campo_id`, `equipa_casa`, `equipa_fora`, `pontos_casa`, `pontos_fora`, `data_hora`) VALUES
 	(2, 28, 1, 1, 1, 1, 1, '2026-11-03 09:18:50'),
 	(4, 2, 1, 4, 5, 0, 0, '2026-11-29 15:00:00');
@@ -419,94 +419,93 @@ CREATE TABLE IF NOT EXISTS `metricas` (
   `unidade` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `desporto_id` int NOT NULL,
   `categoria` int NOT NULL,
+  `tem_sucesso` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   KEY `FK_metricas_desportos` (`desporto_id`),
   KEY `FK_metricas_categoria_metricas` (`categoria`),
   CONSTRAINT `FK_metricas_categoria_metricas` FOREIGN KEY (`categoria`) REFERENCES `categoria_metricas` (`id`),
   CONSTRAINT `FK_metricas_desportos` FOREIGN KEY (`desporto_id`) REFERENCES `desportos` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=82 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=84 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.metricas: ~79 rows (aproximadamente)
-INSERT INTO `metricas` (`id`, `descricao`, `unidade`, `desporto_id`, `categoria`) VALUES
-	(3, 'Remate', 'qtd', 2, 39),
-	(4, 'Lançamento de 2 pontos', 'qtd', 1, 35),
-	(5, 'Lançamento de 3 pontos', 'qtd', 1, 35),
-	(6, 'Lance livre', 'qtd', 1, 35),
-	(7, 'Assistência', 'qtd', 1, 35),
-	(8, 'Ressalto ofensivo', 'qtd', 1, 35),
-	(9, 'Bloqueio ofensivo', 'qtd', 1, 35),
-	(10, 'Ressalto defensivo', 'qtd', 1, 36),
-	(11, 'Roubo de bola', 'qtd', 1, 36),
-	(12, 'Bloco', 'qtd', 1, 36),
-	(13, 'Desvio de passe', 'qtd', 1, 36),
-	(14, 'Perda de bola', 'qtd', 1, 37),
-	(15, 'Passe', 'qtd', 1, 37),
-	(16, 'Drible', 'qtd', 1, 37),
-	(17, 'Contra-ataque', 'qtd', 1, 37),
-	(18, 'Falta pessoal', 'qtd', 1, 38),
-	(19, 'Falta técnica', 'qtd', 1, 38),
-	(20, 'Falta antidesportiva', 'qtd', 1, 38),
-	(21, 'Falta sofrida', 'qtd', 1, 38),
-	(22, 'Golo', 'qtd', 2, 39),
-	(23, 'Assistência', 'qtd', 2, 39),
-	(24, 'Drible', 'qtd', 2, 39),
-	(25, 'Cruzamento', 'qtd', 2, 39),
-	(26, 'Desmarcação', 'qtd', 2, 39),
-	(27, 'Desarme', 'qtd', 2, 40),
-	(28, 'Corte', 'qtd', 2, 40),
-	(29, 'Interceção', 'qtd', 2, 40),
-	(30, 'Bloqueio de remate', 'qtd', 2, 40),
-	(31, 'Duelo aéreo', 'qtd', 2, 40),
-	(32, 'Duelo individual', 'qtd', 2, 40),
-	(33, 'Defesa de remate', 'qtd', 2, 40),
-	(34, 'Golo sofrido', 'qtd', 2, 40),
-	(35, 'Saída da baliza', 'qtd', 2, 40),
-	(36, 'Passe', 'qtd', 2, 41),
-	(37, 'Passe-chave', 'qtd', 2, 41),
-	(38, 'Passe longo', 'qtd', 2, 41),
-	(39, 'Perda de bola', 'qtd', 2, 41),
-	(40, 'Recuperação de bola', 'qtd', 2, 41),
-	(41, 'Canto', 'qtd', 2, 42),
-	(42, 'Livre', 'qtd', 2, 42),
-	(43, 'Penálti', 'qtd', 2, 42),
-	(44, 'Lançamento de linha lateral', 'qtd', 2, 42),
-	(45, 'Falta', 'qtd', 2, 43),
-	(46, 'Falta sofrida', 'qtd', 2, 43),
-	(47, 'Cartão amarelo', 'qtd', 2, 43),
-	(48, 'Cartão vermelho', 'qtd', 2, 43),
-	(49, 'Fora de jogo', 'qtd', 2, 43),
-	(50, 'Ataque', 'qtd', 3, 44),
-	(51, 'Ataque de segunda linha', 'qtd', 3, 44),
-	(52, 'Largada', 'qtd', 3, 44),
-	(53, 'Bloco', 'qtd', 3, 45),
-	(54, 'Defesa de campo', 'qtd', 3, 45),
-	(55, 'Cobertura de ataque', 'qtd', 3, 45),
-	(56, 'Serviço', 'qtd', 3, 46),
-	(57, 'Ace', 'qtd', 3, 46),
-	(58, 'Receção', 'qtd', 3, 46),
-	(59, 'Distribuição', 'qtd', 3, 46),
-	(60, 'Falta', 'qtd', 3, 47),
-	(61, 'Cartão amarelo', 'qtd', 3, 47),
-	(62, 'Cartão vermelho', 'qtd', 3, 47),
-	(63, 'Erro não forçado', 'qtd', 3, 47),
-	(64, 'Remate', 'qtd', 4, 48),
-	(65, 'Golo', 'qtd', 4, 48),
-	(66, 'Assistência', 'qtd', 4, 48),
-	(67, 'Penetração', 'qtd', 4, 48),
-	(68, 'Livre de 7 metros', 'qtd', 4, 48),
-	(69, 'Desarme', 'qtd', 4, 49),
-	(70, 'Bloco', 'qtd', 4, 49),
-	(71, 'Interceção', 'qtd', 4, 49),
-	(72, 'Defesa de remate', 'qtd', 4, 49),
-	(73, 'Golo sofrido', 'qtd', 4, 49),
-	(74, 'Passe', 'qtd', 4, 50),
-	(75, 'Perda de bola', 'qtd', 4, 50),
-	(76, 'Recuperação de bola', 'qtd', 4, 50),
-	(77, 'Contra-ataque', 'qtd', 4, 50),
-	(78, 'Falta', 'qtd', 4, 51),
-	(79, 'Exclusão de 2 minutos', 'qtd', 4, 51),
-	(80, 'Cartão amarelo', 'qtd', 4, 51),
-	(81, 'Cartão vermelho', 'qtd', 4, 51);
+-- A despejar dados para tabela projeto_final.metricas: ~77 rows (aproximadamente)
+INSERT INTO `metricas` (`id`, `descricao`, `unidade`, `desporto_id`, `categoria`, `tem_sucesso`) VALUES
+	(3, 'Remate', 'qtd', 2, 39, 1),
+	(4, 'Lançamento de 2 pontos', 'qtd', 1, 35, 1),
+	(5, 'Lançamento de 3 pontos', 'qtd', 1, 35, 1),
+	(6, 'Lance livre', 'qtd', 1, 35, 1),
+	(7, 'Assistência', 'qtd', 1, 35, 0),
+	(8, 'Ressalto ofensivo', 'qtd', 1, 35, 0),
+	(9, 'Bloqueio ofensivo', 'qtd', 1, 35, 0),
+	(10, 'Ressalto defensivo', 'qtd', 1, 36, 0),
+	(11, 'Roubo de bola', 'qtd', 1, 36, 0),
+	(12, 'Bloco', 'qtd', 1, 36, 0),
+	(13, 'Desvio de passe', 'qtd', 1, 36, 0),
+	(14, 'Perda de bola', 'qtd', 1, 37, 0),
+	(15, 'Passe', 'qtd', 1, 37, 1),
+	(16, 'Drible', 'qtd', 1, 37, 1),
+	(17, 'Contra-ataque', 'qtd', 1, 37, 0),
+	(18, 'Falta pessoal', 'qtd', 1, 38, 0),
+	(19, 'Falta técnica', 'qtd', 1, 38, 0),
+	(20, 'Falta antidesportiva', 'qtd', 1, 38, 0),
+	(21, 'Falta sofrida', 'qtd', 1, 38, 0),
+	(23, 'Assistência', 'qtd', 2, 39, 0),
+	(24, 'Drible', 'qtd', 2, 39, 1),
+	(25, 'Cruzamento', 'qtd', 2, 39, 1),
+	(26, 'Desmarcação', 'qtd', 2, 39, 1),
+	(27, 'Desarme', 'qtd', 2, 40, 1),
+	(28, 'Corte', 'qtd', 2, 40, 0),
+	(29, 'Interceção', 'qtd', 2, 40, 0),
+	(30, 'Bloqueio de remate', 'qtd', 2, 40, 0),
+	(31, 'Duelo aéreo', 'qtd', 2, 40, 1),
+	(32, 'Duelo individual', 'qtd', 2, 40, 1),
+	(33, 'Defesa de remate', 'qtd', 2, 40, 1),
+	(35, 'Saída da baliza', 'qtd', 2, 40, 1),
+	(36, 'Passe', 'qtd', 2, 41, 1),
+	(37, 'Passe-chave', 'qtd', 2, 41, 0),
+	(38, 'Passe longo', 'qtd', 2, 41, 1),
+	(39, 'Perda de bola', 'qtd', 2, 41, 0),
+	(40, 'Recuperação de bola', 'qtd', 2, 41, 0),
+	(41, 'Canto', 'qtd', 2, 42, 0),
+	(42, 'Livre', 'qtd', 2, 42, 0),
+	(43, 'Penálti', 'qtd', 2, 42, 0),
+	(44, 'Lançamento de linha lateral', 'qtd', 2, 42, 0),
+	(45, 'Falta', 'qtd', 2, 43, 0),
+	(46, 'Falta sofrida', 'qtd', 2, 43, 0),
+	(47, 'Cartão amarelo', 'qtd', 2, 43, 0),
+	(48, 'Cartão vermelho', 'qtd', 2, 43, 0),
+	(49, 'Fora de jogo', 'qtd', 2, 43, 0),
+	(50, 'Ataque', 'qtd', 3, 44, 1),
+	(51, 'Ataque de segunda linha', 'qtd', 3, 44, 1),
+	(52, 'Largada', 'qtd', 3, 44, 1),
+	(53, 'Bloco', 'qtd', 3, 45, 1),
+	(54, 'Defesa de campo', 'qtd', 3, 45, 1),
+	(55, 'Cobertura de ataque', 'qtd', 3, 45, 0),
+	(56, 'Serviço', 'qtd', 3, 46, 1),
+	(57, 'Ace', 'qtd', 3, 46, 0),
+	(58, 'Receção', 'qtd', 3, 46, 1),
+	(59, 'Distribuição', 'qtd', 3, 46, 1),
+	(60, 'Falta', 'qtd', 3, 47, 0),
+	(61, 'Cartão amarelo', 'qtd', 3, 47, 0),
+	(62, 'Cartão vermelho', 'qtd', 3, 47, 0),
+	(63, 'Erro não forçado', 'qtd', 3, 47, 0),
+	(64, 'Remate', 'qtd', 4, 48, 1),
+	(66, 'Assistência', 'qtd', 4, 48, 0),
+	(67, 'Penetração', 'qtd', 4, 48, 1),
+	(68, 'Livre de 7 metros', 'qtd', 4, 48, 1),
+	(69, 'Desarme', 'qtd', 4, 49, 1),
+	(70, 'Bloco', 'qtd', 4, 49, 0),
+	(71, 'Interceção', 'qtd', 4, 49, 0),
+	(72, 'Defesa de remate', 'qtd', 4, 49, 1),
+	(74, 'Passe', 'qtd', 4, 50, 1),
+	(75, 'Perda de bola', 'qtd', 4, 50, 0),
+	(76, 'Recuperação de bola', 'qtd', 4, 50, 0),
+	(77, 'Contra-ataque', 'qtd', 4, 50, 0),
+	(78, 'Falta', 'qtd', 4, 51, 0),
+	(79, 'Exclusão de 2 minutos', 'qtd', 4, 51, 0),
+	(80, 'Cartão amarelo', 'qtd', 4, 51, 0),
+	(81, 'Cartão vermelho', 'qtd', 4, 51, 0),
+	(82, 'Autogolo', 'qtd', 2, 40, 0),
+	(83, 'Autogolo', 'qtd', 4, 49, 0);
 
 -- A despejar estrutura para tabela projeto_final.metricas_jogo
 DROP TABLE IF EXISTS `metricas_jogo`;
@@ -518,6 +517,7 @@ CREATE TABLE IF NOT EXISTS `metricas_jogo` (
   `equipa_id` int NOT NULL,
   `metrica_id` int NOT NULL,
   `valor` decimal(20,6) NOT NULL,
+  `sucessos` decimal(20,6) NOT NULL DEFAULT '0.000000',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_mjogo` (`jogo_id`,`jogador_id`,`metrica_id`),
   KEY `FK__gestor` (`gestor_id`),
@@ -551,9 +551,9 @@ CREATE TABLE IF NOT EXISTS `posicao_metricas` (
   CONSTRAINT `fk_pm_equipa` FOREIGN KEY (`equipa_id`) REFERENCES `equipa` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_pm_metrica` FOREIGN KEY (`metrica_id`) REFERENCES `metricas` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_pm_posicao` FOREIGN KEY (`posicao_id`) REFERENCES `posicoes` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=446 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=448 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.posicao_metricas: ~245 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.posicao_metricas: ~243 rows (aproximadamente)
 INSERT INTO `posicao_metricas` (`id`, `posicao_id`, `metrica_id`, `equipa_id`) VALUES
 	(1, 2, 7, NULL),
 	(2, 1, 7, NULL),
@@ -594,7 +594,6 @@ INSERT INTO `posicao_metricas` (`id`, `posicao_id`, `metrica_id`, `equipa_id`) V
 	(37, 5, 7, NULL),
 	(38, 4, 7, NULL),
 	(69, 6, 33, NULL),
-	(70, 6, 34, NULL),
 	(71, 6, 35, NULL),
 	(72, 6, 36, NULL),
 	(73, 6, 38, NULL),
@@ -731,7 +730,6 @@ INSERT INTO `posicao_metricas` (`id`, `posicao_id`, `metrica_id`, `equipa_id`) V
 	(312, 20, 59, NULL),
 	(313, 20, 55, NULL),
 	(334, 21, 72, NULL),
-	(335, 21, 73, NULL),
 	(336, 21, 74, NULL),
 	(337, 21, 75, NULL),
 	(338, 27, 64, NULL),
@@ -781,7 +779,6 @@ INSERT INTO `posicao_metricas` (`id`, `posicao_id`, `metrica_id`, `equipa_id`) V
 	(424, NULL, 19, NULL),
 	(425, NULL, 20, NULL),
 	(426, NULL, 21, NULL),
-	(427, NULL, 22, NULL),
 	(428, NULL, 45, NULL),
 	(429, NULL, 46, NULL),
 	(430, NULL, 47, NULL),
@@ -794,12 +791,13 @@ INSERT INTO `posicao_metricas` (`id`, `posicao_id`, `metrica_id`, `equipa_id`) V
 	(437, NULL, 61, NULL),
 	(438, NULL, 62, NULL),
 	(439, NULL, 63, NULL),
-	(440, NULL, 65, NULL),
 	(441, NULL, 78, NULL),
 	(442, NULL, 80, NULL),
 	(443, NULL, 81, NULL),
 	(444, NULL, 79, NULL),
-	(445, NULL, 68, NULL);
+	(445, NULL, 68, NULL),
+	(446, NULL, 82, NULL),
+	(447, NULL, 83, NULL);
 
 -- A despejar estrutura para tabela projeto_final.posicoes
 DROP TABLE IF EXISTS `posicoes`;
@@ -882,13 +880,17 @@ CREATE TABLE IF NOT EXISTS `registo_metrica` (
   CONSTRAINT `FK_registo_metrica_jogador` FOREIGN KEY (`jogador_id`) REFERENCES `jogador` (`id`),
   CONSTRAINT `FK_registo_metrica_jogo` FOREIGN KEY (`jogo_id`) REFERENCES `jogo` (`id`),
   CONSTRAINT `FK_registo_metrica_metricas` FOREIGN KEY (`metrica_id`) REFERENCES `metricas` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- A despejar dados para tabela projeto_final.registo_metrica: ~3 rows (aproximadamente)
 INSERT INTO `registo_metrica` (`id`, `jogador_id`, `equipa_id`, `jogo_id`, `metrica_id`, `periodo`, `tempo_segundos`, `sucesso`, `tem_posicao`, `obs`) VALUES
-	(2, 49, 1, 4, 61, 1, 30, 'S', 'N', NULL),
-	(3, 10, 1, 4, 3, 1, 0, 'S', 'S', NULL),
-	(4, 10, 1, 4, 26, 1, 0, 'N', 'S', NULL);
+	(7, 44, 1, 4, 3, 1, 0, 'S', 'S', NULL),
+	(8, 49, 1, 4, 3, 1, 0, 'N/A', 'S', NULL),
+	(9, 49, 1, 4, 3, 1, 0, 'N/A', 'S', NULL),
+	(10, 39, 1, 4, 3, 1, 0, 'S', 'S', NULL),
+	(11, 41, 1, 4, 36, 1, 0, 'S', 'S', NULL),
+	(12, 49, 1, 4, 3, 1, 0, 'N', 'S', NULL),
+	(14, 31, 1, 4, 27, 1, 0, 'S', 'S', NULL);
 
 -- A despejar estrutura para tabela projeto_final.registo_submetricas
 DROP TABLE IF EXISTS `registo_submetricas`;
@@ -902,9 +904,18 @@ CREATE TABLE IF NOT EXISTS `registo_submetricas` (
   CONSTRAINT `fk_rms_submetrica` FOREIGN KEY (`submetrica_id`) REFERENCES `submetricas` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.registo_submetricas: ~0 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.registo_submetricas: ~12 rows (aproximadamente)
 INSERT INTO `registo_submetricas` (`registo_metrica_id`, `submetrica_id`) VALUES
-	(3, 15);
+	(7, 5),
+	(9, 5),
+	(9, 6),
+	(9, 13),
+	(9, 39),
+	(9, 40),
+	(11, 16),
+	(11, 17),
+	(12, 5),
+	(12, 6);
 
 -- A despejar estrutura para tabela projeto_final.submetricas
 DROP TABLE IF EXISTS `submetricas`;
@@ -918,12 +929,12 @@ CREATE TABLE IF NOT EXISTS `submetricas` (
   KEY `FK_submetricas_equipa` (`equipa_id`),
   CONSTRAINT `FK__metricas__` FOREIGN KEY (`metrica_id`) REFERENCES `metricas` (`id`) ON DELETE CASCADE,
   CONSTRAINT `FK_submetricas_equipa` FOREIGN KEY (`equipa_id`) REFERENCES `equipa` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=39 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.submetricas: ~34 rows (aproximadamente)
+-- A despejar dados para tabela projeto_final.submetricas: ~36 rows (aproximadamente)
 INSERT INTO `submetricas` (`id`, `metrica_id`, `descricao`, `equipa_id`) VALUES
 	(5, 3, 'Pontapé de Bicicleta', NULL),
-	(6, 3, 'Cabeçeamento', NULL),
+	(6, 3, 'Cabeceamento', NULL),
 	(7, 4, 'Bandeja', NULL),
 	(8, 4, 'Meia distância', NULL),
 	(9, 4, 'Afundanço', NULL),
@@ -955,7 +966,9 @@ INSERT INTO `submetricas` (`id`, `metrica_id`, `descricao`, `equipa_id`) VALUES
 	(35, 64, 'Em suspensão', NULL),
 	(36, 64, 'Em apoio', NULL),
 	(37, 64, 'De 9 metros', NULL),
-	(38, 64, 'Da ala', NULL);
+	(38, 64, 'Da ala', NULL),
+	(39, 3, 'De penálti', NULL),
+	(40, 3, 'De livre direto', NULL);
 
 -- A despejar estrutura para tabela projeto_final.submetricas_jogo
 DROP TABLE IF EXISTS `submetricas_jogo`;
@@ -964,6 +977,7 @@ CREATE TABLE IF NOT EXISTS `submetricas_jogo` (
   `jogador_id` int NOT NULL,
   `submetrica_id` int NOT NULL,
   `valor` decimal(20,6) NOT NULL,
+  `sucessos` decimal(20,6) NOT NULL DEFAULT '0.000000',
   PRIMARY KEY (`jogo_id`,`jogador_id`,`submetrica_id`),
   KEY `jogador_id` (`jogador_id`),
   KEY `submetrica_id` (`submetrica_id`),
@@ -1025,9 +1039,11 @@ CREATE TABLE `vw_estatisticas_jogador_epoca` (
 	`epoca_id` INT NOT NULL,
 	`metrica_id` INT NOT NULL,
 	`metrica` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_general_ci',
-	`total_epoca` DECIMAL(32,2) NULL,
-	`media_por_jogo` DECIMAL(14,6) NULL,
-	`jogos` BIGINT NOT NULL
+	`total_epoca` DECIMAL(42,6) NULL,
+	`media_por_jogo` DECIMAL(24,10) NULL,
+	`jogos` BIGINT NOT NULL,
+	`sucessos_epoca` DECIMAL(42,6) NULL,
+	`percentagem_sucesso` DECIMAL(47,1) NULL
 );
 
 -- A despejar estrutura para vista projeto_final.vw_estatisticas_submetricas_jogador_epoca
@@ -1043,7 +1059,7 @@ CREATE TABLE `vw_estatisticas_submetricas_jogador_epoca` (
 	`submetrica` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_general_ci',
 	`total_epoca` DECIMAL(42,6) NULL,
 	`jogos` BIGINT NOT NULL,
-	`percentagem_da_metrica` DECIMAL(43,1) NULL
+	`percentagem_da_metrica` DECIMAL(47,1) NULL
 );
 
 -- A despejar estrutura para tabela projeto_final.zona_lesao
@@ -1098,7 +1114,7 @@ SET SQL_MODE=@OLDTMP_SQL_MODE;
 
 -- A remover tabela temporária e a criar estrutura VIEW final
 DROP TABLE IF EXISTS `vw_estatisticas_jogador_epoca`;
-CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `vw_estatisticas_jogador_epoca` AS select `j`.`id` AS `jogador_id`,trim(concat_ws(' ',`j`.`primeiro_nome`,`j`.`apelido`)) AS `nome_jogador`,`g`.`epoca_id` AS `epoca_id`,`m`.`id` AS `metrica_id`,`m`.`descricao` AS `metrica`,sum(cast(`mj`.`valor` as decimal(10,2))) AS `total_epoca`,avg(cast(`mj`.`valor` as decimal(10,2))) AS `media_por_jogo`,count(distinct `mj`.`jogo_id`) AS `jogos` from (((`metricas_jogo` `mj` join `jogador` `j` on((`j`.`id` = `mj`.`jogador_id`))) join `jogo` `g` on((`g`.`id` = `mj`.`jogo_id`))) join `metricas` `m` on((`m`.`id` = `mj`.`metrica_id`))) group by `j`.`id`,`j`.`primeiro_nome`,`j`.`apelido`,`g`.`epoca_id`,`m`.`id`,`m`.`descricao`
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `vw_estatisticas_jogador_epoca` AS select `jogador`.`id` AS `jogador_id`,trim(concat_ws(' ',`jogador`.`primeiro_nome`,`jogador`.`apelido`)) AS `nome_jogador`,`jogo`.`epoca_id` AS `epoca_id`,`metricas`.`id` AS `metrica_id`,`metricas`.`descricao` AS `metrica`,sum(`metricas_jogo`.`valor`) AS `total_epoca`,avg(`metricas_jogo`.`valor`) AS `media_por_jogo`,count(distinct `metricas_jogo`.`jogo_id`) AS `jogos`,sum(`metricas_jogo`.`sucessos`) AS `sucessos_epoca`,if((`metricas`.`tem_sucesso` = 1),round(((100 * sum(`metricas_jogo`.`sucessos`)) / nullif(sum(`metricas_jogo`.`valor`),0)),1),NULL) AS `percentagem_sucesso` from (((`metricas_jogo` join `jogador` on((`jogador`.`id` = `metricas_jogo`.`jogador_id`))) join `jogo` on((`jogo`.`id` = `metricas_jogo`.`jogo_id`))) join `metricas` on((`metricas`.`id` = `metricas_jogo`.`metrica_id`))) group by `jogador`.`id`,`jogador`.`primeiro_nome`,`jogador`.`apelido`,`jogo`.`epoca_id`,`metricas`.`id`,`metricas`.`descricao`,`metricas`.`tem_sucesso`
 ;
 
 -- A remover tabela temporária e a criar estrutura VIEW final
