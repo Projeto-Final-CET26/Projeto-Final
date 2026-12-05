@@ -86,6 +86,11 @@
                 </svg>
                 
                 <div class="pitch-players" id="campoJogadores" aria-label="Posições dos jogadores no campo"></div>
+                <span class="pitch-location-marker" id="marcadorPosicaoMetrica" aria-hidden="true" hidden></span>
+                <div class="pitch-location-picker" id="seletorPosicaoMetrica" role="button" tabindex="0"
+                    aria-label="Selecionar posição no campo. Usa as setas e Enter ou clica no campo." hidden>
+                    <span class="pitch-location-marker preview" aria-hidden="true"></span>
+                </div>
             </div>
 
             <!-- Histórico de Registos -->
@@ -144,6 +149,17 @@
                                     — N/A
                                 </button>
                             </div>
+                        </div>
+                        <div class="edit-location" aria-labelledby="editPosicaoTitulo">
+                            <label id="editPosicaoTitulo" for="editPosicaoLista">Posição da ação</label>
+                            <select class="form-select" id="editPosicaoLista" aria-label="Posição a editar" hidden></select>
+                            <p id="editPosicaoTexto" class="metric-list-message" aria-live="polite">A carregar posição...</p>
+                            <div class="edit-pitch" id="editCampoPosicao" role="button" tabindex="0"
+                                aria-label="Escolher posição: clica no campo ou usa as setas."
+                                aria-disabled="true">
+                                <span class="pitch-location-marker" id="editMarcadorPosicao" aria-hidden="true" hidden></span>
+                            </div>
+                            <button type="button" class="metric-location-clear" id="editRemoverPosicao" hidden>Remover posição</button>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -217,6 +233,14 @@
                 </div>
                 <div class="category-metrics metric-position-results" id="metricasPosicao"
                     role="group" aria-label="Métricas da posição selecionada" aria-live="polite" hidden></div>
+                <div class="metric-location" id="seccaoPosicaoMetrica" hidden>
+                    <h3 class="metric-section-label">Posição da ação</h3>
+                    <button type="button" class="metric-location-button" id="btnEscolherPosicao" aria-pressed="false">
+                        Marcar posição no campo
+                    </button>
+                    <button type="button" class="metric-location-clear" id="btnLimparPosicao" hidden>Remover posição</button>
+                    <p id="textoPosicaoMetrica" class="metric-list-message" aria-live="polite">Sem posição selecionada (opcional).</p>
+                </div>
                 
                 <section class="registo-metrica-card" id="registoMetricaSection" hidden aria-label="Registo da métrica selecionada">
                     <div class="registo-metrica-info">

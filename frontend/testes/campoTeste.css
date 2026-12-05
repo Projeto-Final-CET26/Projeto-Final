@@ -248,6 +248,40 @@ body {
     height: 100%;
 }
 
+.pitch-location-picker {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    cursor: crosshair;
+    outline: 3px solid #ffc107;
+    outline-offset: -3px;
+}
+
+.pitch-location-picker[hidden],
+.pitch-location-marker[hidden],
+.metric-location[hidden] {
+    display: none;
+}
+
+.pitch-location-marker {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #d32f2f;
+    box-shadow: 0 0 0 2px #8c1717;
+    transform: translate(-50%, -50%);
+    z-index: 15;
+    pointer-events: none;
+}
+
+.pitch-location-marker.preview {
+    left: 50%;
+    top: 50%;
+    z-index: auto;
+}
+
 .player-badge {
     position: absolute;
     transform: translate(-50%, -50%);
@@ -665,6 +699,27 @@ body {
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+}
+
+.metric-location {
+    margin-top: 12px;
+}
+
+.metric-location-button,
+.metric-location-clear {
+    margin: 4px 4px 8px 0;
+    padding: 7px 12px;
+    border: 1px solid #9dcdb1;
+    border-radius: 8px;
+    color: #155d3c;
+    background: #f0f8f3;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.metric-location-button[aria-pressed="true"] {
+    color: #fff;
+    background: #21865b;
 }
 
 .category-metrics {
@@ -1235,6 +1290,40 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+}
+
+.edit-location {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.edit-location > label {
+    color: #34443a;
+    font-weight: 600;
+}
+
+#editPosicaoLista[hidden] {
+    display: none;
+}
+
+.edit-pitch {
+    position: relative;
+    aspect-ratio: 1200 / 800;
+    background: linear-gradient(135deg, #2d5016, #3d6b1f);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: crosshair;
+}
+
+.edit-pitch:focus-visible {
+    outline: 3px solid #21865b;
+    outline-offset: 3px;
+}
+
+.edit-pitch[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: wait;
 }
 
 .edit-info p {

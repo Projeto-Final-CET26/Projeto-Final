@@ -80,6 +80,41 @@ function restaurarCronometro() {
 // Variáveis para registo de métrica
 let metricaSelecionada = null;
 let submetricaSelecionada = null;
+let coordenadasMetrica = null
+let posicaoEmSelecao = false
+let previaPosicao = { x: 50, y: 50 }
+
+function atualizarMarcadorPosicao(elemento, x, y) {
+  elemento.css({ left: x + '%', top: y + '%' })
+}
+
+function terminarSelecaoPosicao() {
+  posicaoEmSelecao = false
+  $('#seletorPosicaoMetrica').prop('hidden', true)
+  $('#btnEscolherPosicao').attr('aria-pressed', 'false').text(
+    coordenadasMetrica ? 'Alterar posição no campo' : 'Marcar posição no campo'
+  )
+  $('#textoPosicaoMetrica').text(coordenadasMetrica
+    ? `Posição: X ${coordenadasMetrica.posicao_X}% · Y ${coordenadasMetrica.posicao_Y}%`
+    : 'Sem posição selecionada (opcional).')
+}
+
+function limparPosicaoMetrica() {
+  coordenadasMetrica = null
+  terminarSelecaoPosicao()
+  $('#marcadorPosicaoMetrica, #btnLimparPosicao').prop('hidden', true)
+  $('#textoPosicaoMetrica').text('Sem posição selecionada (opcional).')
+}
+
+function selecionarPosicaoMetrica(x, y) {
+  const limitar = valor => Math.round(Math.max(0, Math.min(100, valor)) * 100) / 100
+  coordenadasMetrica = { posicao_X: limitar(x), posicao_Y: limitar(y) }
+  atualizarMarcadorPosicao($('#marcadorPosicaoMetrica'), coordenadasMetrica.posicao_X, coordenadasMetrica.posicao_Y)
+  $('#marcadorPosicaoMetrica, #btnLimparPosicao').prop('hidden', false)
+  $('#textoPosicaoMetrica').text(`Posição: X ${coordenadasMetrica.posicao_X}% · Y ${coordenadasMetrica.posicao_Y}%`)
+  terminarSelecaoPosicao()
+  $('#btnEscolherPosicao').trigger('focus')
+}
 
 function formatarMmSs(totalSegundos) {
   const segInteiros = Math.floor(totalSegundos);
@@ -354,6 +389,10 @@ let pedidoSubmetricasAtual = 0
 let pedidoEdicaoAtual = 0
 let pedidoMetricasEdicaoAtual = 0
 let pedidoSubmetricasEdicaoAtual = 0
+let submetricasEdicaoCarregadas = false
+let posicoesOriginaisEdicao = null
+let posicoesEdicao = []
+let indicePosicaoEdicao = 0
 
 //ALIMENTA DINÂMICAMENTE AS CATEGORIAS DAS MÉTRICAS TENDO EM CONTA O DESPORTO A SER ANALISADO
 function getCategoriasMetricas(){
@@ -814,6 +853,65 @@ function getRegistoSubmetricas() {
   })
 }
 
+function atualizarPosicaoEdicao() {
+  const lista = $('#editPosicaoLista').empty()
+  posicoesEdicao.forEach(function(posicao, indice) {
+    lista.append($('<option>', { value: indice }).text('Posição ' + (indice + 1)))
+  })
+  lista.val(String(indicePosicaoEdicao)).prop('hidden', posicoesEdicao.length < 2)
+  const posicao = posicoesEdicao[indicePosicaoEdicao]
+  $('#editRemoverPosicao').prop('hidden', !posicao)
+  $('#editMarcadorPosicao').prop('hidden', !posicao)
+  if (posicao) {
+    atualizarMarcadorPosicao($('#editMarcadorPosicao'), posicao.posicao_X, posicao.posicao_Y)
+    const foraDoCampo = posicao.posicao_X < 0 || posicao.posicao_X > 100 || posicao.posicao_Y < 0 || posicao.posicao_Y > 100
+    $('#editPosicaoTexto').text(`X ${posicao.posicao_X}% · Y ${posicao.posicao_Y}%. `
+      + (foraDoCampo ? 'Posição fora do campo; clica para corrigir.' : 'Clica no campo para alterar.'))
+  } else {
+    $('#editPosicaoTexto').text('Sem posição. Clica no campo ou usa as setas para adicionar.')
+  }
+}
+
+function definirPosicaoEdicao(x, y) {
+  const limitar = valor => Math.round(Math.max(0, Math.min(100, valor)) * 100) / 100
+  const anterior = posicoesEdicao[indicePosicaoEdicao]
+  const posicao = {
+    id: anterior ? anterior.id : null,
+    posicao_X: limitar(x),
+    posicao_Y: limitar(y)
+  }
+  if (anterior) posicoesEdicao[indicePosicaoEdicao] = posicao
+  else {
+    posicoesEdicao.push(posicao)
+    indicePosicaoEdicao = posicoesEdicao.length - 1
+  }
+  atualizarPosicaoEdicao()
+}
+
+async function sincronizarPosicoesEdicao(registoId, originais, atuais) {
+  for (const original of originais) {
+    const atual = atuais.find(posicao => posicao.id === original.id)
+    if (!atual) {
+      await $.ajax({ type: 'DELETE', url: url + '/coordenadas_metricas/' + original.id })
+    } else if (atual.posicao_X !== original.posicao_X || atual.posicao_Y !== original.posicao_Y) {
+      await $.ajax({
+        type: 'PUT',
+        url: url + '/coordenadas_metricas/' + original.id,
+        contentType: 'application/json',
+        data: JSON.stringify({ registo_metrica_id: registoId, posicao_X: atual.posicao_X, posicao_Y: atual.posicao_Y })
+      })
+    }
+  }
+  for (const atual of atuais.filter(posicao => posicao.id === null)) {
+    await $.ajax({
+      type: 'POST',
+      url: url + '/coordenadas_metricas',
+      contentType: 'application/json',
+      data: JSON.stringify({ registo_metrica_id: registoId, posicao_X: atual.posicao_X, posicao_Y: atual.posicao_Y })
+    })
+  }
+}
+
 function abrirModalEditarRegisto(registoId) {
   const pedidoId = ++pedidoEdicaoAtual
   window.registoEmEdicao = Number(registoId)
@@ -827,22 +925,46 @@ function abrirModalEditarRegisto(registoId) {
   )
   $('#editMetricasDaCategoria').empty()
   $('#editSubmetricas').empty()
+  posicoesOriginaisEdicao = null
+  posicoesEdicao = []
+  indicePosicaoEdicao = 0
+  submetricasEdicaoCarregadas = false
+  $('#editPosicaoTexto').text('A carregar posição...')
+  $('#editMarcadorPosicao, #editRemoverPosicao, #editPosicaoLista').prop('hidden', true)
+  $('#editCampoPosicao').attr('aria-disabled', 'true')
 
   $.when(
     getRegistoMetrica(registoId),
     getAllJogadores(),
-    getRegistoSubmetricas()
-  ).done(function(registoResposta, jogadoresResposta, relacoesResposta) {
+    getRegistoSubmetricas(),
+    $.getJSON(url + '/coordenadas_metricas')
+  ).done(function(registoResposta, jogadoresResposta, relacoesResposta, coordenadasResposta) {
     if (pedidoId !== pedidoEdicaoAtual) return
 
     const registo = registoResposta[0]
     const jogadores = jogadoresResposta[0]
     const relacoes = relacoesResposta[0]
-    if (!Array.isArray(jogadores) || !Array.isArray(relacoes)) {
+    const coordenadas = coordenadasResposta[0]
+    if (!Array.isArray(jogadores) || !Array.isArray(relacoes) || !Array.isArray(coordenadas)) {
       console.error('Resposta inválida ao carregar os dados para edição.')
       $('#editJogador').empty().append($('<option>').text('Não foi possível carregar os dados.'))
+      $('#editPosicaoTexto').text('Não foi possível carregar a posição. Fecha e tenta novamente.')
       return
     }
+
+    const posicoesDoRegisto = coordenadas.filter(c => Number(c.registo_metrica_id) === Number(registo.id))
+    if (posicoesDoRegisto.some(c => !Number.isInteger(c.id) || c.id <= 0
+        || !Number.isFinite(c.posicao_X) || !Number.isFinite(c.posicao_Y))) {
+      console.error('Coordenadas inválidas no registo:', posicoesDoRegisto)
+      $('#editPosicaoTexto').text('Não foi possível carregar as coordenadas deste registo.')
+      return
+    }
+    posicoesOriginaisEdicao = posicoesDoRegisto.map(c => ({
+      id: Number(c.id), posicao_X: Number(c.posicao_X), posicao_Y: Number(c.posicao_Y)
+    }))
+    posicoesEdicao = posicoesOriginaisEdicao.map(c => ({ ...c }))
+    $('#editCampoPosicao').attr('aria-disabled', 'false')
+    atualizarPosicaoEdicao()
 
     window.registoOriginalEdicao = registo
     const jogadorSelect = $('#editJogador').empty()
@@ -888,6 +1010,7 @@ function abrirModalEditarRegisto(registoId) {
   }).fail(function(xhr) {
     if (pedidoId !== pedidoEdicaoAtual) return
     console.error('Erro ao carregar o registo para edição:', xhr)
+    $('#editPosicaoTexto').text('Não foi possível carregar a posição. Fecha e tenta novamente.')
     $('#editJogador').empty().append($('<option>').text('Não foi possível carregar o registo.'))
     $('#editCategoriasMetricas').empty().append(
       $('<p>', { class: 'metric-list-message error', role: 'status' })
@@ -989,6 +1112,7 @@ function carregarCategoriasEdicao(metricaId, submetricasSelecionadas, pedidoId) 
 
 function carregarMetricasEdicao(categoriaId, pedidoId) {
   const metricasPedidoId = ++pedidoMetricasEdicaoAtual
+  submetricasEdicaoCarregadas = false
   $('#editMetricasDaCategoria').empty().append(
     $('<p>', { class: 'metric-list-message', role: 'status' }).text('A carregar métricas...')
   )
@@ -1046,6 +1170,7 @@ function renderizarMetricasEdicao(metricas, metricaSelecionadaId, submetricasSel
 
 function carregarSubmetricasEdicao(metricaId, submetricasSelecionadas, pedidoId) {
   const pedidoIdSubmetricas = ++pedidoSubmetricasEdicaoAtual
+  submetricasEdicaoCarregadas = false
   const lista = $('#editSubmetricas').empty().append(
     $('<p>', { class: 'metric-list-message', role: 'status' }).text('A carregar submétricas...')
   )
@@ -1066,6 +1191,13 @@ function carregarSubmetricasEdicao(metricaId, submetricasSelecionadas, pedidoId)
       return
     }
 
+    if (submetricasSelecionadas.some(id => !submetricas.some(s => Number(s.id) === id))) {
+      console.error('Não foi possível carregar as submétricas associadas ao registo.')
+      lista.append($('<p>', { class: 'metric-list-message error', role: 'status' })
+        .text('Não foi possível carregar as submétricas associadas.'))
+      return
+    }
+    submetricasEdicaoCarregadas = true
     if (submetricas.length === 0) {
       lista.append(
         $('<p>', { class: 'metric-list-message', role: 'status' })
@@ -1087,10 +1219,14 @@ function carregarSubmetricasEdicao(metricaId, submetricasSelecionadas, pedidoId)
     })
   }).fail(function(xhr) {
     if (pedidoId !== pedidoEdicaoAtual || pedidoIdSubmetricas !== pedidoSubmetricasEdicaoAtual) return
-    console.error('Erro ao carregar submétricas para edição:', xhr)
+    if (xhr.status === 404 && submetricasSelecionadas.length === 0) {
+      submetricasEdicaoCarregadas = true
+    } else {
+      console.error('Erro ao carregar submétricas para edição:', xhr)
+    }
     lista.empty().append(
-      $('<p>', { class: 'metric-list-message error', role: 'status' })
-        .text('Não existem submétricas para esta métrica.')
+      $('<p>', { class: 'metric-list-message' + (submetricasEdicaoCarregadas ? '' : ' error'), role: 'status' })
+        .text(submetricasEdicaoCarregadas ? 'Não existem submétricas para esta métrica.' : 'Não foi possível carregar as submétricas.')
     )
   })
 }
@@ -1203,7 +1339,7 @@ function mostrarFeedbackRegisto(mensagem, erro) {
     .prop('hidden', false)
 }
 
-function submeterRegistoMetrica() {
+async function submeterRegistoMetrica() {
   const botao = $('#btnRegistar')
   const jogador = $('.player-option[aria-pressed="true"]').first()
   const metrica = $('.actions-sidebar .quick-action-chip[aria-pressed="true"], .actions-sidebar .metric-chip[aria-pressed="true"]').first()
@@ -1217,6 +1353,11 @@ function submeterRegistoMetrica() {
 
   if (!Number.isInteger(metricaId) || metricaId <= 0) {
     mostrarFeedbackRegisto('Seleciona uma métrica antes de registar.', true)
+    return
+  }
+
+  if (posicaoEmSelecao) {
+    mostrarFeedbackRegisto('Seleciona uma posição no campo ou cancela a seleção.', true)
     return
   }
 
@@ -1259,64 +1400,159 @@ function submeterRegistoMetrica() {
     periodo: periodo || 1,
     tempo_segundos: obterSegundosDecorridos(),
     sucesso: sucesso,
-    tem_posicao: jogador.data('posicaoId') ? 'S' : 'N',
+    tem_posicao: 'N',
     obs: null,
     submetrica_id: null
   }
 
+  const posicao = coordenadasMetrica
   botao.prop('disabled', true)
   mostrarFeedbackRegisto('A registar métrica...', false)
 
-  registarMetrica(dados).done(function(registo) {
-    const registoMetricaId = Number(registo && registo.id)
-
-    if (!Number.isInteger(registoMetricaId) || registoMetricaId <= 0) {
-      console.error('A resposta do registo não contém um ID válido:', registo)
-      carregarHistoricoRegistos()
-      mostrarFeedbackRegisto(
-        'A métrica foi registada, mas não foi possível obter o ID para associar as submétricas.',
-        true
-      )
-      botao.prop('disabled', false)
-      return
-    }
-
-    const pedidosSubmetricas = submetricaIds.map(function(submetricaId) {
-      return registarSubmetrica(submetricaId, registoMetricaId)
-    })
-
-    if (pedidosSubmetricas.length === 0) {
-      carregarHistoricoRegistos()
-      mostrarFeedbackRegisto('Métrica registada com sucesso.', false)
-      botao.prop('disabled', false)
-      return
-    }
-
-    $.when.apply($, pedidosSubmetricas)
-      .done(function() {
-        carregarHistoricoRegistos()
-        mostrarFeedbackRegisto('Métrica e submétricas registadas com sucesso.', false)
-        botao.prop('disabled', false)
-      })
-      .fail(function(xhr) {
-        console.error('Erro ao associar submétricas ao registo:', xhr)
-        carregarHistoricoRegistos()
-        mostrarFeedbackRegisto(
-          'A métrica foi registada, mas não foi possível associar todas as submétricas.',
-          true
-        )
-        botao.prop('disabled', false)
-      })
-  }).fail(function(xhr) {
+  let registo
+  try {
+    registo = await registarMetrica(dados)
+  } catch (xhr) {
     console.error('Erro ao registar a métrica:', xhr)
     mostrarFeedbackRegisto('Não foi possível registar a métrica.', true)
     botao.prop('disabled', false)
-  })
+    return
+  }
+
+  const registoMetricaId = Number(registo && registo.id)
+  if (!Number.isInteger(registoMetricaId) || registoMetricaId <= 0) {
+    console.error('A resposta do registo não contém um ID válido:', registo)
+    carregarHistoricoRegistos()
+    mostrarFeedbackRegisto('A métrica foi registada, mas não foi possível associar os restantes dados por falta de ID.', true)
+    botao.prop('disabled', false)
+    return
+  }
+
+  const falhas = []
+  for (const submetricaId of submetricaIds) {
+    try {
+      await registarSubmetrica(submetricaId, registoMetricaId)
+    } catch (xhr) {
+      console.error('Erro ao associar submétrica:', submetricaId, xhr)
+      falhas.push('submétrica ID ' + submetricaId)
+    }
+  }
+
+  if (posicao) {
+    try {
+      await $.ajax({
+        type: 'POST',
+        url: url + '/coordenadas_metricas',
+        contentType: 'application/json',
+        data: JSON.stringify({ registo_metrica_id: registoMetricaId, ...posicao })
+      })
+      try {
+        await $.ajax({
+          type: 'PUT',
+          url: url + '/metricas/registo/' + registoMetricaId,
+          contentType: 'application/json',
+          data: JSON.stringify({ ...dados, tem_posicao: 'S' })
+        })
+      } catch (xhr) {
+        console.error('Erro ao atualizar o estado da posição:', xhr)
+        falhas.push('atualização do estado da posição (as coordenadas foram guardadas)')
+      }
+    } catch (xhr) {
+      console.error('Erro ao registar coordenadas:', xhr)
+      falhas.push('confirmação da posição')
+    }
+  }
+
+  if (coordenadasMetrica === posicao) limparPosicaoMetrica()
+  carregarHistoricoRegistos()
+  if (falhas.length) {
+    mostrarFeedbackRegisto(`Registo #${registoMetricaId} criado, mas falhou: ${falhas.join(', ')}. Não voltes a registar a mesma ação.`, true)
+  } else {
+    mostrarFeedbackRegisto('Métrica registada com sucesso' + (posicao ? ', com posição.' : '.'), false)
+  }
+  botao.prop('disabled', false)
 }
 
 
 
 $(function () {
+  $('#editCampoPosicao').prepend($('.football-pitch').first().clone().attr('aria-hidden', 'true'))
+  $('#editCampoPosicao').on('click', function(event) {
+    if ($(this).attr('aria-disabled') === 'true') return
+    const campo = this.getBoundingClientRect()
+    if (campo.width > 0 && campo.height > 0) {
+      definirPosicaoEdicao((event.clientX - campo.left) * 100 / campo.width,
+        (event.clientY - campo.top) * 100 / campo.height)
+    }
+  }).on('keydown', function(event) {
+    if ($(this).attr('aria-disabled') === 'true') return
+    const movimentos = {
+      ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]
+    }
+    const movimento = movimentos[event.key]
+    if (movimento || event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      const posicao = posicoesEdicao[indicePosicaoEdicao]
+      const x = posicao ? posicao.posicao_X : 50
+      const y = posicao ? posicao.posicao_Y : 50
+      definirPosicaoEdicao(x + (movimento ? movimento[0] : 0), y + (movimento ? movimento[1] : 0))
+    }
+  })
+  $('#editPosicaoLista').on('change', function() {
+    indicePosicaoEdicao = Number($(this).val())
+    atualizarPosicaoEdicao()
+  })
+  $('#editRemoverPosicao').on('click', function() {
+    posicoesEdicao.splice(indicePosicaoEdicao, 1)
+    indicePosicaoEdicao = Math.max(0, Math.min(indicePosicaoEdicao, posicoesEdicao.length - 1))
+    atualizarPosicaoEdicao()
+  })
+
+  $('#btnEscolherPosicao').on('click', function () {
+    if (posicaoEmSelecao) {
+      terminarSelecaoPosicao()
+      return
+    }
+    posicaoEmSelecao = true
+    previaPosicao = coordenadasMetrica
+      ? { x: coordenadasMetrica.posicao_X, y: coordenadasMetrica.posicao_Y }
+      : { x: 50, y: 50 }
+    atualizarMarcadorPosicao($('#seletorPosicaoMetrica .preview'), previaPosicao.x, previaPosicao.y)
+    $('#btnEscolherPosicao').attr('aria-pressed', 'true').text('Cancelar seleção')
+    $('#textoPosicaoMetrica').text('Clica no campo ou usa as setas e Enter para marcar a posição.')
+    const seletor = $('#seletorPosicaoMetrica').prop('hidden', false)[0]
+    seletor.scrollIntoView({ block: 'center', inline: 'nearest' })
+    seletor.focus({ preventScroll: true })
+  })
+
+  $('#btnLimparPosicao').on('click', limparPosicaoMetrica)
+
+  $('#seletorPosicaoMetrica').on('click', function (event) {
+    const campo = this.getBoundingClientRect()
+    if (campo.width > 0 && campo.height > 0) {
+      selecionarPosicaoMetrica((event.clientX - campo.left) * 100 / campo.width,
+        (event.clientY - campo.top) * 100 / campo.height)
+    }
+  }).on('keydown', function (event) {
+    const movimentos = {
+      ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]
+    }
+    if (movimentos[event.key]) {
+      event.preventDefault()
+      previaPosicao.x = Math.max(0, Math.min(100, previaPosicao.x + movimentos[event.key][0]))
+      previaPosicao.y = Math.max(0, Math.min(100, previaPosicao.y + movimentos[event.key][1]))
+      atualizarMarcadorPosicao($('#seletorPosicaoMetrica .preview'), previaPosicao.x, previaPosicao.y)
+      $('#textoPosicaoMetrica').text(`Posição a confirmar: X ${previaPosicao.x}% · Y ${previaPosicao.y}%. Prime Enter.`)
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      selecionarPosicaoMetrica(previaPosicao.x, previaPosicao.y)
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      terminarSelecaoPosicao()
+      $('#btnEscolherPosicao').trigger('focus')
+    }
+  })
+
   inicializarSliderTempo();
   if (!restaurarCronometro()) {
     periodo = 1;
@@ -1359,6 +1595,8 @@ $(function () {
   });
 
   $('#todasMetricas').on('click', function () {
+    limparPosicaoMetrica()
+    $('#seccaoPosicaoMetrica').prop('hidden', true)
     const botao = $(this)
     const abrir = botao.attr('aria-expanded') !== 'true'
     botao.attr('aria-expanded', String(abrir))
@@ -1374,6 +1612,8 @@ $(function () {
   $('#porPosicaoMetricas').on('click', function () {
     if (posicaoSelecionadaId === null) return
 
+    limparPosicaoMetrica()
+    $('#seccaoPosicaoMetrica').prop('hidden', true)
     if ($(this).attr('aria-pressed') !== 'true') {
       $('.metric-chip').attr('aria-pressed', 'false')
       $('.submetric-list').remove()
@@ -1386,6 +1626,8 @@ $(function () {
   })
 
   $('#listaCategoriasMetricas').on('click', '.metric-category-chip', function () {
+    limparPosicaoMetrica()
+    $('#seccaoPosicaoMetrica').prop('hidden', true)
     const categoria = $(this)
     const jaAberta = categoria.attr('aria-expanded') === 'true'
     $('.metric-category-chip').attr('aria-expanded', 'false')
@@ -1402,6 +1644,8 @@ $(function () {
   $('.actions-sidebar').on('click', '.quick-action-chip, .metric-chip', function () {
     const chip = $(this)
     const selecionado = chip.attr('aria-pressed') === 'true'
+    limparPosicaoMetrica()
+    $('#seccaoPosicaoMetrica').prop('hidden', selecionado)
     $('.quick-action-chip, .metric-chip').attr('aria-pressed', 'false')
     $('.submetric-chip').attr('aria-pressed', 'false')
     $('.submetric-list').remove()
@@ -1434,39 +1678,6 @@ $(function () {
     }
     submetricaSelecionada = null
     
-    // Carregar submétricas para o registo
-    $.ajax({
-      url: url + '/submetricas/metrica/' + metricaSelecionada.id,
-      method: 'GET',
-      success: function(submetricas) {
-        if (Array.isArray(submetricas) && submetricas.length > 0) {
-          const submetricasDiv = $('<div>', {
-            class: 'submetric-list',
-            role: 'group',
-            'aria-label': 'Submétricas da métrica selecionada'
-          })
-          
-          submetricas.forEach(function(submetrica) {
-            submetricasDiv.append(
-              $('<button>', {
-                type: 'button',
-                class: 'submetric-chip registo-submetric-chip',
-                'aria-pressed': 'false'
-              })
-                .attr('data-submetrica-id', submetrica.id)
-                .text(submetrica.descricao)
-            )
-          })
-          
-          $('#registoSubmetricasContainer').empty().append(submetricasDiv)
-        }
-        atualizarSecaoRegistoMetrica()
-      },
-      error: function(erro) {
-        atualizarSecaoRegistoMetrica()
-      }
-    })
-
     getSubmetricasByMetrica(
       chip.attr('data-metrica-id'),
       chip.closest('.category-metrics'),
@@ -1492,6 +1703,8 @@ $(function () {
     const botao = $(this)
     const jaSelecionado = botao.attr('aria-pressed') === 'true'
 
+    limparPosicaoMetrica()
+    $('#seccaoPosicaoMetrica').prop('hidden', true)
     $('.player-option').removeClass('is-selected').attr('aria-pressed', 'false')
 
     if (jaSelecionado) {
@@ -1534,28 +1747,6 @@ $(function () {
       console.error('O jogador selecionado não tem uma posição associada.')
     }
 
-  })
-
-  $(document).on('click', '.registo-submetric-chip', function () {
-    const chip = $(this)
-    const selecionado = chip.attr('aria-pressed') === 'true'
-    
-    if (!selecionado) {
-      // Desselecionar outras submétricas
-      $('#registoSubmetricasContainer').find('.submetric-chip').attr('aria-pressed', 'false')
-    }
-    
-    chip.attr('aria-pressed', String(!selecionado))
-    
-    if (!selecionado) {
-      submetricaSelecionada = {
-        id: chip.data('submetrica-id'),
-        descricao: chip.text().trim()
-      }
-    } else {
-      submetricaSelecionada = null
-    }
-    atualizarSecaoRegistoMetrica()
   })
 
   $('#editTempo').on('blur', function() {
@@ -1626,6 +1817,8 @@ $(function () {
     window.submetricasOriginaisEdicao = []
     window.registoSubmetricasOriginaisEdicao = []
     window.statusSelecionado = null
+    posicoesOriginaisEdicao = null
+    posicoesEdicao = []
   })
 
   $('#btnGuardarEdicao').on('click', function () {
@@ -1634,13 +1827,28 @@ $(function () {
       alert('Erro: dados inválidos')
       return
     }
+    if (posicoesOriginaisEdicao === null) {
+      alert('A posição ainda não foi carregada. Fecha o modal e tenta novamente.')
+      return
+    }
+    if (!submetricasEdicaoCarregadas) {
+      alert('Aguarda o carregamento das submétricas ou tenta abrir novamente o registo.')
+      return
+    }
 
     const registoId = Number(window.registoEmEdicao)
+    const posicoesOriginais = posicoesOriginaisEdicao.map(posicao => ({ ...posicao }))
+    const posicoesAtuais = posicoesEdicao.map(posicao => ({ ...posicao }))
+    const posicoesAlteradas = JSON.stringify(posicoesOriginais) !== JSON.stringify(posicoesAtuais)
     botaoGuardar.prop('disabled', true)
     const botoesFechar = $('#btnFecharModal, #btnCancelarEdicao').prop('disabled', true)
+    $('#editCampoPosicao').attr('aria-disabled', 'true')
+    $('#editPosicaoLista, #editRemoverPosicao').prop('disabled', true)
     function desbloquearBotoes() {
       botaoGuardar.prop('disabled', false)
       botoesFechar.prop('disabled', false)
+      $('#editCampoPosicao').attr('aria-disabled', 'false')
+      $('#editPosicaoLista, #editRemoverPosicao').prop('disabled', false)
     }
 
     getRegistoMetrica(registoId).done(function(registo) {
@@ -1690,7 +1898,36 @@ $(function () {
         data: JSON.stringify(dadosAtualizados),
         success: function() {
           sincronizarRegistoSubmetricas(registoId, submetricaIds)
-            .done(function() {
+            .done(async function() {
+              if (posicoesAlteradas) {
+                try {
+                  await sincronizarPosicoesEdicao(registoId, posicoesOriginais, posicoesAtuais)
+                } catch (xhr) {
+                  console.error('Erro ao guardar posição do registo:', xhr)
+                  desbloquearBotoes()
+                  alert('O registo foi atualizado, mas não foi possível confirmar todas as alterações de posição. Verifica os dados antes de tentar novamente.')
+                  abrirModalEditarRegisto(registoId)
+                  return
+                }
+
+                const temPosicao = posicoesAtuais.length ? 'S' : 'N'
+                if (dadosAtualizados.tem_posicao !== temPosicao) {
+                  try {
+                    await $.ajax({
+                      type: 'PUT',
+                      url: url + '/registo_metricas/' + registoId,
+                      contentType: 'application/json',
+                      data: JSON.stringify({ ...dadosAtualizados, tem_posicao: temPosicao })
+                    })
+                  } catch (xhr) {
+                    console.error('Erro ao atualizar o estado da posição:', xhr)
+                    desbloquearBotoes()
+                    alert('As coordenadas foram alteradas, mas não foi possível atualizar o estado da posição.')
+                    abrirModalEditarRegisto(registoId)
+                    return
+                  }
+                }
+              }
               desbloquearBotoes()
               $('#modalEditarRegisto').prop('hidden', true)
               window.registoEmEdicao = null
@@ -1698,6 +1935,8 @@ $(function () {
               window.submetricasOriginaisEdicao = []
               window.registoSubmetricasOriginaisEdicao = []
               window.statusSelecionado = null
+              posicoesOriginaisEdicao = null
+              posicoesEdicao = []
               carregarHistoricoRegistos()
             })
             .fail(function(xhr) {

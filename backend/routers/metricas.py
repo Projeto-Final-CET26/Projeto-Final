@@ -24,7 +24,7 @@ def obter(coordenada_metrica_id: int, db: Session = Depends(get_db)):
     return coordenada_metrica
 
 
-@router.post("/coordenadas_metricas", response_model=CampoOut, status_code=201)
+@router.post("/coordenadas_metricas", response_model=CoordenadaMetricasOut, status_code=201)
 def criar(dados: CoordenadaMetricasIn, db: Session = Depends(get_db)):
     coordenadas_metricas = CoordernadasMetricas(**dados.model_dump())
     db.add(coordenadas_metricas)
@@ -217,6 +217,7 @@ def apagar(registo_metrica_id: int, db: Session = Depends(get_db)):
     if not reg_metrica:
         raise HTTPException(status_code=404, detail="RegistoMetrica não encontrada.")
 
+    db.query(CoordernadasMetricas).filter(CoordernadasMetricas.registo_metrica_id == registo_metrica_id).delete()
     db.delete(reg_metrica)
     db.commit()
 
@@ -585,6 +586,7 @@ def deletar_registo(registo_id: int, db: Session = Depends(get_db)):
     
     # Deletar registos de submétricas associadas
     db.query(RegistoSubMetricas).filter(RegistoSubMetricas.registo_metrica_id == registo_id).delete()
+    db.query(CoordernadasMetricas).filter(CoordernadasMetricas.registo_metrica_id == registo_id).delete()
     
     db.delete(registo)
     db.commit()
