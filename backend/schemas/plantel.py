@@ -59,7 +59,7 @@ class JogadorTitular(BaseModel):
     posicao_id: int
 
     model_config = {"from_attributes": True}
-    
+
 
 class LesaoIn(BaseModel):
     estado: str

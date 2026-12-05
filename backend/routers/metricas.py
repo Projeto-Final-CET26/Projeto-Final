@@ -85,7 +85,6 @@ def actualizar(metrica_id: int, dados: MetricasIn, db: Session = Depends(get_db)
     metrica.descricao = dados.descricao
     metrica.unidade = dados.unidade
     metrica.desporto_id = dados.desporto_id
-    metrica.sempre_visivel = dados.sempre_visivel
     db.commit()
     db.refresh(metrica)
     return metrica 
@@ -104,7 +103,8 @@ def apagar(metrica_id: int, db: Session = Depends(get_db)):
 def obter_metricas_pos(posicao_id: int, db: Session = Depends(get_db)):
     metricas = db.query(
     Metricas.descricao,
-    Metricas.id
+    Metricas.id,
+    Metricas.tem_sucesso
     ).join(
         PosicaoMetricas, PosicaoMetricas.metrica_id == Metricas.id
     ).join(
@@ -137,6 +137,7 @@ def obter_metricas_categoria(categoria_inicial: int, categoria_final: int, db: S
     metricas = db.query(
     Metricas.id,
     Metricas.descricao,
+    Metricas.tem_sucesso,
     CategoriaMetricas.desc.label('categoria_desc')
     ).join(
         CategoriaMetricas, CategoriaMetricas.id == Metricas.categoria
@@ -153,6 +154,7 @@ def obter_metricas_gerais(desporto_id: int, db: Session = Depends(get_db)):
     metricas = db.query(
     Metricas.id,
     Metricas.descricao,
+    Metricas.tem_sucesso
     ).join(
         Desportos, Desportos.id == Metricas.desporto_id
     ).join(
@@ -214,8 +216,61 @@ def apagar(registo_metrica_id: int, db: Session = Depends(get_db)):
     reg_metrica = db.query(RegistoMetricas).filter(RegistoMetricas.id == registo_metrica_id).first()
     if not reg_metrica:
         raise HTTPException(status_code=404, detail="RegistoMetrica não encontrada.")
+
     db.delete(reg_metrica)
     db.commit()
+
+#GET MÉTRICAS BY JOGO
+@router.get("/registo_metricas/jogo/{jogo_id}", response_model=list[RegistoMetricasByJogo])
+def listar_registos_jogo(jogo_id: int, db: Session = Depends(get_db)):
+
+    registos = db.query(
+        RegistoMetricas.id,
+        RegistoMetricas.jogador_id,
+        RegistoMetricas.metrica_id,
+        RegistoMetricas.periodo,
+        RegistoMetricas.tempo_segundos,
+        RegistoMetricas.sucesso,
+        RegistoMetricas.obs,
+        Jogadores.primeiro_nome.label('jogador_primeiro_nome'),
+        Jogadores.apelido.label('jogador_apelido'),
+        JogoJogadores.numero_camisola.label('numero_camisola'),
+        Metricas.descricao.label('metrica_descricao')
+        ).join(
+            Jogadores, Jogadores.id == RegistoMetricas.jogador_id
+        ).join(
+            JogoJogadores,
+            (JogoJogadores.jogador_id == RegistoMetricas.jogador_id)
+            & (JogoJogadores.jogo_id == RegistoMetricas.jogo_id)
+        ).join(Metricas, Metricas.id == RegistoMetricas.metrica_id
+        ).filter(
+        RegistoMetricas.jogo_id == jogo_id
+        ).order_by(
+            RegistoMetricas.periodo.desc()
+        ).order_by(
+            RegistoMetricas.tempo_segundos.desc()).all()
+
+    return registos
+
+
+#PUT REGISTO MÉTRICAS NO HISTÓRICO
+@router.put("/registo_metricas/{registo_metrica_id}", response_model=RegistoMetricasOut)
+def actualizar(registo_metrica_id: int, dados: RegistoMetricasIn, db: Session = Depends(get_db)):
+    reg_metrica = db.query(RegistoMetricas).filter(RegistoMetricas.id == registo_metrica_id).first()
+    if not reg_metrica:
+        raise HTTPException(status_code=404, detail="Metrica não encontrada.")
+    reg_metrica.jogador_id = dados.jogador_id
+    reg_metrica.equipa_id = dados.equipa_id
+    reg_metrica.jogo_id = dados.jogo_id
+    reg_metrica.metrica_id = dados.metrica_id
+    reg_metrica.periodo = dados.periodo
+    reg_metrica.tempo_segundos = dados.tempo_segundos
+    reg_metrica.sucesso = dados.sucesso
+    reg_metrica.tem_posicao = dados.tem_posicao
+    reg_metrica.obs = dados.obs
+    db.commit()
+    db.refresh(reg_metrica)
+    return reg_metrica 
 
 
 @router.get("/metricas_jogo", response_model=list[MetricasJogoOut])
@@ -401,21 +456,38 @@ def criar(dados: RegistoSubMetricaIn, db: Session = Depends(get_db)):
     return reg_submetrica
 
 
-@router.put("/registo_submetricas/{registo_submetrica_id}", response_model=RegistoSubMetricaOut)
-def actualizar(registo_submetrica_id: int, dados: RegistoSubMetricaIn, db: Session = Depends(get_db)):
-    reg_submetrica = db.query(RegistoSubMetricas).filter(RegistoSubMetricas.id == registo_submetrica_id).first()
+@router.put(
+    "/registo_submetricas/{registo_metrica_id}/{submetrica_id}",
+    response_model=RegistoSubMetricaOut,
+)
+def actualizar(
+    registo_metrica_id: int,
+    submetrica_id: int,
+    dados: RegistoSubMetricaIn,
+    db: Session = Depends(get_db),
+):
+    reg_submetrica = db.query(RegistoSubMetricas).filter(
+        RegistoSubMetricas.registo_metrica_id == registo_metrica_id,
+        RegistoSubMetricas.submetrica_id == submetrica_id,
+    ).first()
     if not reg_submetrica:
         raise HTTPException(status_code=404, detail="Registo Sub-metrica não encontrada.")
-    reg_submetrica.submetrica_id= dados.submetrica_id
+    reg_submetrica.submetrica_id = dados.submetrica_id
     reg_submetrica.registo_metrica_id = dados.registo_metrica_id
     db.commit()
     db.refresh(reg_submetrica)
     return reg_submetrica 
 
 
-@router.delete("/registo_submetricas/{registo_submetrica_id}", status_code=204)
-def apagar(registo_submetrica_id: int, db: Session = Depends(get_db)):
-    reg_submetrica = db.query(RegistoSubMetricas).filter(RegistoSubMetricas.id == registo_submetrica_id).first()
+@router.delete(
+    "/registo_submetricas/{registo_metrica_id}/{submetrica_id}",
+    status_code=204,
+)
+def apagar(registo_metrica_id: int, submetrica_id: int, db: Session = Depends(get_db)):
+    reg_submetrica = db.query(RegistoSubMetricas).filter(
+        RegistoSubMetricas.registo_metrica_id == registo_metrica_id,
+        RegistoSubMetricas.submetrica_id == submetrica_id,
+    ).first()
     if not reg_submetrica:
         raise HTTPException(status_code=404, detail="Registo Sub-metrica não encontrado.")
     db.delete(reg_submetrica)
@@ -481,14 +553,6 @@ def registar_metrica(dados: RegistoMetricasIn, db: Session = Depends(get_db)):
     
     return reg_metrica
 
-
-@router.get("/metricas/registo/jogo/{jogo_id}", response_model=list[RegistoMetricasOut])
-def listar_registos_jogo(jogo_id: int, db: Session = Depends(get_db)):
-    """
-    Listar todos os registos de métricas de um jogo específico.
-    """
-    registos = db.query(RegistoMetricas).filter(RegistoMetricas.jogo_id == jogo_id).order_by(RegistoMetricas.id.desc()).all()
-    return registos
 
 
 @router.put("/metricas/registo/{registo_id}", response_model=RegistoMetricasOut)

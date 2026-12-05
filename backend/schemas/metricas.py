@@ -19,7 +19,6 @@ class MetricasIn(BaseModel):
     descricao: str
     unidade: str
     desporto_id: int
-    sempre_visivel: str
 
 
 class MetricasOut(MetricasIn):
@@ -80,7 +79,6 @@ class RegistoSubMetricaIn(BaseModel):
 
 
 class RegistoSubMetricaOut(RegistoSubMetricaIn):
-
     model_config = {"from_attributes": True}
 
 
@@ -111,6 +109,7 @@ class PosicaoMetricaOut(PosicaoMetricaIn):
 class MetricasByPosicao(BaseModel):
     id: int
     descricao: str
+    tem_sucesso: int
 
 class CategoriaByDesporto(BaseModel):
     id: int
@@ -120,9 +119,33 @@ class MetricasByCategoria(BaseModel):
     id: int
     descricao: str
     categoria_desc: str
+    tem_sucesso: int
 
     model_config = {"from_attributes": True}
 
 class SubmetricasByMetrica(BaseModel):
     id: int
     descricao: str
+
+class RegistoMetricasByJogo(BaseModel):
+    id: int
+    jogador_id: int
+    metrica_id: int
+    periodo: int
+    tempo_segundos: float
+    sucesso: str  # 'S', 'N', 'N/A'
+    obs: str | None = None
+    jogador_primeiro_nome: str
+    jogador_apelido: str
+    numero_camisola: int | None
+    metrica_descricao: str
+
+
+class EditarRegistoMetricas(BaseModel):
+    id: int
+    jogador_id: int
+    metrica_id: int
+    periodo: int
+    tempo_segundos: float
+    sucesso: str  # 'S', 'N', 'N/A'
+    obs: str | None = None

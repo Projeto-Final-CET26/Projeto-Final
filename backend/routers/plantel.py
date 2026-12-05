@@ -155,6 +155,7 @@ def obter(jogo_jogadores_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Jogo / Jogador não encontrado.")
     return jogo_jogador
 
+
 #GET TITULARES DE UM 1 JOGO
 @router.get("/jogo_jogadores/{jogo_id}/titulares", response_model=list[JogadorTitular])
 def get_titulares(jogo_id: int, db: Session = Depends(get_db)):
@@ -204,6 +205,29 @@ def get_suplente(jogo_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Jogo não encontrado.")
 
     return suplente
+
+#GET ALL JOGADORES DE UM 1 JOGO
+@router.get("/jogo_jogadores/jogo/{jogo_id}/", response_model=list[JogadorTitular])
+def get_jogadores(jogo_id: int, db: Session = Depends(get_db)):
+    jogadores = db.query(
+        Jogadores.id,
+        Jogadores.primeiro_nome,
+        Jogadores.apelido,
+        Jogadores.numero_camisola,
+        Posicoes.sigla.label('posicao_sigla'),
+        Posicoes.id.label('posicao_id')
+    ).join(
+        JogoJogadores, Jogadores.id == JogoJogadores.jogador_id
+    ).join(
+        Posicoes, Posicoes.id == Jogadores.posicao
+    ).filter(
+        JogoJogadores.jogo_id == jogo_id,
+    ).all()
+
+    if not jogadores:
+        raise HTTPException(status_code=404, detail="Jogo não encontrado.")
+
+    return jogadores
     
 
 
