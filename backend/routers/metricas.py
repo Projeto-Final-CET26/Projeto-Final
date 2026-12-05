@@ -377,8 +377,6 @@ def obter_submetricas_metrica(metrica_id: int, db: Session = Depends(get_db)):
     ).filter(
         Metricas.id == metrica_id
     ).all()
-    if not submetricas:
-        raise HTTPException(status_code=404, detail="Submétricas não encontradas.")
     return submetricas
 
 
