@@ -428,8 +428,11 @@ def apagar(submetricas_jogo_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/registo_submetricas", response_model=list[RegistoSubMetricaOut])
-def listar(db: Session = Depends(get_db)):
-    return db.query(RegistoSubMetricas).all()
+def listar(registo_metrica_id: int | None = None, db: Session = Depends(get_db)):
+    query = db.query(RegistoSubMetricas)
+    if registo_metrica_id is not None:
+        query = query.filter(RegistoSubMetricas.registo_metrica_id == registo_metrica_id)
+    return query.all()
 
 
 @router.get(
