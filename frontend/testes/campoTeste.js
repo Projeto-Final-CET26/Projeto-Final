@@ -10,6 +10,65 @@ let inicioTimestamp = null;
 let tempoAcumuladoMs = 0;
 let cronometroId = null;
 
+function mostrarErroCronometro(mensagem, erro) {
+  console.error(mensagem, erro);
+  $('#erroCronometro').text(mensagem).prop('hidden', false);
+}
+
+function guardarCronometro() {
+  const estado = {
+    periodo,
+    tempoAcumuladoMs,
+    inicioTimestamp,
+    emExecucao: cronometroId !== null
+  };
+  try {
+    localStorage.setItem(`cronometro:${jogo_id}:${desporto}`, JSON.stringify(estado));
+    $('#erroCronometro').prop('hidden', true);
+  } catch (erro) {
+    mostrarErroCronometro('Não foi possível guardar o cronómetro neste navegador.', erro);
+  }
+}
+
+function restaurarCronometro() {
+  let guardado;
+  try {
+    guardado = localStorage.getItem(`cronometro:${jogo_id}:${desporto}`);
+  } catch (erro) {
+    mostrarErroCronometro('Não foi possível ler o cronómetro guardado neste navegador.', erro);
+    return false;
+  }
+  if (guardado === null) return false;
+
+  let estado;
+  try {
+    estado = JSON.parse(guardado);
+  } catch (erro) {
+    mostrarErroCronometro('O cronómetro guardado é inválido; foi iniciado um novo.', erro);
+    return false;
+  }
+  if (!estado || !Number.isInteger(estado.periodo)
+      || estado.periodo < 1 || estado.periodo > DESPORTOS[desporto].periodos
+      || !Number.isFinite(estado.tempoAcumuladoMs) || estado.tempoAcumuladoMs < 0
+      || typeof estado.emExecucao !== 'boolean'
+      || (estado.emExecucao && (!Number.isFinite(estado.inicioTimestamp)
+          || estado.inicioTimestamp < 0 || estado.inicioTimestamp > Date.now()))
+      || (!estado.emExecucao && estado.inicioTimestamp !== null)) {
+    mostrarErroCronometro('O cronómetro guardado é inválido; foi iniciado um novo.', estado);
+    return false;
+  }
+
+  periodo = estado.periodo;
+  tempoAcumuladoMs = estado.tempoAcumuladoMs;
+  inicioTimestamp = estado.inicioTimestamp;
+  if (estado.emExecucao) {
+    cronometroId = setInterval(atualizarCronometro, 100);
+  }
+  atualizarTextoPeriodo();
+  atualizarCronometro();
+  return true;
+}
+
 // Variáveis para registo de métrica
 let metricaSelecionada = null;
 let submetricaSelecionada = null;
@@ -37,15 +96,17 @@ function obterSegundosDecorridos() {
   return (tempoAcumuladoMs + atualMs) / 1000;
 }
 
+
 function atualizarCronometro() {
   const totalSegundos = obterSegundosDecorridos();
   $('#tempo').text(formatarMmSs(totalSegundos));
   
   // Atualizar slider
   const duracao = DESPORTOS[desporto].duracao;
-  const duraTotalSegundos = periodo * duracao + totalSegundos;
+  const duraTotalSegundos = Math.max(0, periodo - 1) * duracao + totalSegundos;
+  const duracaoTotal = DESPORTOS[desporto].periodos * duracao;
   $('#sliderTempo').val(duraTotalSegundos);
-  $('#sliderTempo').css('--value', (duraTotalSegundos / (DESPORTOS[desporto].periodos * duracao)) * 100 + '%');
+  $('#sliderTempo').css('--value', (duracaoTotal > 0 ? duraTotalSegundos / duracaoTotal * 100 : 0) + '%');
 }
 
 function iniciarCronometro() {
@@ -54,6 +115,7 @@ function iniciarCronometro() {
   inicioTimestamp = Date.now();
   atualizarCronometro();
   cronometroId = setInterval(atualizarCronometro, 100); // verifica a cada 100ms, mas mostra só mm:ss inteiro
+  guardarCronometro();
 }
 
 function pausarCronometro() {
@@ -62,23 +124,34 @@ function pausarCronometro() {
   tempoAcumuladoMs += Date.now() - inicioTimestamp;
   clearInterval(cronometroId);
   cronometroId = null;
+  inicioTimestamp = null;
   atualizarCronometro();
+  guardarCronometro();
 }
 
 let periodo = 0;
-let desporto = 'basquetebol';
+let desporto = 'futebol';
 
-function reiniciarCronometro() {
+function limparTempoCronometro() {
   pausarCronometro();
   tempoAcumuladoMs = 0;
   inicioTimestamp = null;
-  $('#tempo').text('00:00');
+  atualizarCronometro();
+}
+
+function reiniciarCronometro() {
+  periodo = 1;
+  limparTempoCronometro();
+  atualizarTextoPeriodo();
+  $('#btnPeriodo').text('Atualizar Período');
+  guardarCronometro();
 }
 
 function atualizarTextoPeriodo() {
   const infoDesporto = DESPORTOS[desporto];
   const nomePeriodo = infoDesporto.nomes[periodo - 1] || periodo;
   $('#periodo').text(nomePeriodo);
+  $('#btnPeriodo').text(periodo === infoDesporto.periodos ? 'Terminar Análise' : 'Atualizar Período');
 }
 
 function atualizarPeriodo() {
@@ -92,13 +165,14 @@ function atualizarPeriodo() {
 
     // Reinicia o relógio quando muda de período (a partir do 2º)
     if (periodo > 1) {
-      reiniciarCronometro();
+      limparTempoCronometro();
     }
 
     // Se acabámos de entrar no último período, muda logo o botão para "Terminar Análise"
     if (periodo === infoDesporto.periodos) {
       $('#btnPeriodo').text('Terminar Análise');
     }
+    guardarCronometro();
   } else {
     // O utilizador clicou em "Terminar Análise" no último período
     pausarCronometro();
@@ -110,6 +184,8 @@ function voltarPeriodo(){
     if(periodo > 1){
         periodo -= 1
         atualizarTextoPeriodo()
+        atualizarCronometro()
+        guardarCronometro()
     }
 }
 
@@ -834,8 +910,12 @@ function deletarRegisto(registoId) {
 }
 
 $(function () {
-  atualizarPeriodo();
   inicializarSliderTempo();
+  if (!restaurarCronometro()) {
+    periodo = 1;
+    atualizarTextoPeriodo();
+    atualizarCronometro();
+  }
   mostrarListaJogadores('titulares');
   getMetricasGerais();
 
@@ -867,6 +947,7 @@ $(function () {
     
     // Atualizar exibição
     atualizarCronometro();
+    guardarCronometro();
   });
 
   $('#todasMetricas').on('click', function () {
