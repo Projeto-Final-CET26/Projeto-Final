@@ -18,6 +18,113 @@ const posicaoContadores = {};
 
 // Armazenar dados dos jogadores por seu número de camisola
 const jogadoresPorNumero = {};
+let coordenadasMetrica = null;
+let marcadorPosicao = null;
+let posicaoInicialMarcador = null;
+let marcadorTemporario = false;
+let arrastoPosicao = null;
+
+function limparPosicaoMetrica() {
+  if (marcadorPosicao) {
+    marcadorPosicao.removeClass('is-positioning');
+    if (marcadorTemporario) {
+      marcadorPosicao.remove();
+    } else if (posicaoInicialMarcador) {
+      marcadorPosicao.css(posicaoInicialMarcador);
+    }
+  }
+  coordenadasMetrica = null;
+  marcadorPosicao = null;
+  posicaoInicialMarcador = null;
+  marcadorTemporario = false;
+  arrastoPosicao = null;
+  $('#selecaoPosicaoMetrica').prop('hidden', true);
+  $('#posicaoMetricaTexto').text('Local não selecionado (opcional).');
+}
+
+function iniciarPosicaoMetrica() {
+  limparPosicaoMetrica();
+  if (!submetricaSelecionada) return;
+
+  $('#selecaoPosicaoMetrica').prop('hidden', false);
+  const jogador = $('.player-option.is-selected');
+  if (!jogador.length) {
+    $('#posicaoMetricaTexto').text('Selecione um jogador para indicar o local.');
+    return;
+  }
+
+  const numero = jogador.find('.player-number').text();
+  const jogadorId = jogador.data('jogadorId');
+  marcadorPosicao = $('.player-badge').filter(function() {
+    return $(this).data('jogadorId') === jogadorId;
+  }).first();
+
+  if (!marcadorPosicao.length) {
+    const nome = jogador.find('.player-name').text();
+    renderizarJogadorNoCampo({
+      numero_camisola: numero,
+      id: jogadorId,
+      primeiro_nome: nome,
+      apelido: '',
+      posicao_sigla: jogador.find('.player-position').text(),
+      posicao_id: jogador.data('posicaoId')
+    }, { x: 50, y: 50 });
+    marcadorPosicao = $('#campoJogadores .player-badge').last();
+    marcadorPosicao.addClass('is-selected').attr('aria-pressed', 'true');
+    marcadorTemporario = true;
+  }
+
+  posicaoInicialMarcador = {
+    left: marcadorPosicao[0].style.left,
+    top: marcadorPosicao[0].style.top
+  };
+  marcadorPosicao.addClass('is-positioning');
+}
+
+function definirPosicaoMetrica(x, y) {
+  const limitar = valor => Math.round(Math.max(0, Math.min(100, valor)) * 100) / 100;
+  coordenadasMetrica = { posicao_X: limitar(x), posicao_Y: limitar(y) };
+  marcadorPosicao.css({
+    left: coordenadasMetrica.posicao_X + '%',
+    top: coordenadasMetrica.posicao_Y + '%'
+  });
+  $('#posicaoMetricaTexto').text(
+    `Local: X ${coordenadasMetrica.posicao_X}% · Y ${coordenadasMetrica.posicao_Y}%`
+  );
+}
+
+$(document).on('pointerdown', '.player-badge.is-positioning', function(event) {
+  if (event.button !== 0) return;
+  const pointer = event.originalEvent;
+  arrastoPosicao = { id: pointer.pointerId, x: pointer.clientX, y: pointer.clientY, movido: false };
+  this.setPointerCapture(pointer.pointerId);
+});
+
+$(document).on('pointermove', '.player-badge.is-positioning', function(event) {
+  const pointer = event.originalEvent;
+  if (!arrastoPosicao || pointer.pointerId !== arrastoPosicao.id) return;
+  if (!arrastoPosicao.movido && Math.hypot(pointer.clientX - arrastoPosicao.x, pointer.clientY - arrastoPosicao.y) < 3) return;
+  arrastoPosicao.movido = true;
+  const campo = $('#campoJogadores')[0].getBoundingClientRect();
+  definirPosicaoMetrica((pointer.clientX - campo.left) / campo.width * 100,
+    (pointer.clientY - campo.top) / campo.height * 100);
+});
+
+$(document).on('pointerup pointercancel', '.player-badge.is-positioning', function() {
+  arrastoPosicao = null;
+});
+
+$(document).on('keydown', '.player-badge.is-positioning', function(event) {
+  const movimentos = {
+    ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]
+  };
+  const movimento = movimentos[event.key];
+  if (!movimento) return;
+  event.preventDefault();
+  const x = coordenadasMetrica ? coordenadasMetrica.posicao_X : parseFloat(this.style.left);
+  const y = coordenadasMetrica ? coordenadasMetrica.posicao_Y : parseFloat(this.style.top);
+  definirPosicaoMetrica(x + movimento[0], y + movimento[1]);
+});
 
 // Carrega os jogadores e renderiza no campo
 function carregarEExibirJogadoresNoCampo() {
@@ -94,6 +201,7 @@ function renderizarJogadorNoCampo(jogador, coords) {
     class: 'player-badge',
     'aria-pressed': 'false',
     'data-numero-camisola': jogador.numero_camisola,
+    'data-jogador-id': jogador.id,
     'data-posicao-id': jogador.posicao_id,
     title: jogador.primeiro_nome + ' ' + jogador.apelido
   });
@@ -124,16 +232,20 @@ function renderizarJogadorNoCampo(jogador, coords) {
 }
 
 // Atualizar o jogador selecionado no campo (destacar)
-function atualizarJogadorNoCampo(numeroJogador) {
+function atualizarJogadorNoCampo(jogadorId) {
   $('.player-badge').removeClass('is-selected').attr('aria-pressed', 'false');
 
-  $('[data-numero-camisola="' + numeroJogador + '"]').addClass('is-selected').attr('aria-pressed', 'true');
+  $('.player-badge').filter(function() {
+    return $(this).data('jogadorId') === jogadorId;
+  }).addClass('is-selected').attr('aria-pressed', 'true');
 }
 
 // Event listener para cliques nos jogadores do campo
 $(document).on('click', '.player-badge', function() {
   const badge = $(this);
+  if (badge.hasClass('is-positioning')) return;
   const numeroJogador = badge.attr('data-numero-camisola');
+  const jogadorId = badge.data('jogadorId');
   const jaSelecionado = badge.attr('aria-pressed') === 'true';
 
   // Desseleccionar todos os jogadores
@@ -141,6 +253,10 @@ $(document).on('click', '.player-badge', function() {
   $('.player-option').removeClass('is-selected').attr('aria-pressed', 'false');
 
   if (jaSelecionado) {
+    limparPosicaoMetrica();
+    metricaSelecionada = null;
+    submetricaSelecionada = null;
+    $('#registoMetricaSection').prop('hidden', true);
     posicaoSelecionadaId = null;
     pedidoMetricasPosicaoAtual++;
     $('#porPosicaoMetricas').prop('disabled', true).attr('aria-pressed', 'false');
@@ -159,7 +275,7 @@ $(document).on('click', '.player-badge', function() {
   const jogadorDados = jogadoresPorNumero[numeroJogador];
   if (jogadorDados) {
     const playerOption = $('.player-option').filter(function() {
-      return $(this).find('.player-number').text() == numeroJogador;
+      return $(this).data('jogadorId') === jogadorId;
     });
 
     if (playerOption.length > 0) {

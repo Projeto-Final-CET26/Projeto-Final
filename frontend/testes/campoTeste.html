@@ -109,31 +109,49 @@
                             ✕
                         </button>
                     </header>
-                    <div class="modal-body">
-                        <div class="edit-info">
-                            <p><strong>Jogador:</strong> <span id="editJogadorInfo">—</span></p>
-                            <p><strong>Período:</strong> <span id="editPeriodoInfo">—</span></p>
-                            <p><strong>Tempo:</strong> <span id="editTempoInfo">—</span></p>
-                        </div>
-                        <div class="edit-status">
-                            <label for="editStatus">Resultado:</label>
-                            <div class="status-buttons" role="group">
-                                <button type="button" class="btn-edit-status btn-sucesso" id="btnEditSucesso" data-status="S">
-                                    ✓ Sucesso
-                                </button>
-                                <button type="button" class="btn-edit-status btn-insucesso" id="btnEditInsucesso" data-status="N">
-                                    ✗ Insucesso
-                                </button>
-                                <button type="button" class="btn-edit-status btn-na" id="btnEditNA" data-status="N/A">
-                                    — N/A
-                                </button>
+                    <form id="formEditarRegisto">
+                        <div class="modal-body">
+                            <p class="mb-0">Registo #<strong id="editRegistoId"></strong></p>
+                            <div class="edit-fields">
+                                <label>Jogador <select id="editJogador" class="form-select" required></select></label>
+                                <label>Equipa (ID) <input id="editEquipa" class="form-control" type="number" min="1" step="1" required></label>
+                                <label>Jogo (ID) <input id="editJogo" class="form-control" type="number" min="1" step="1" required></label>
+                                <label>Métrica <select id="editMetrica" class="form-select" required></select></label>
+                                <label>Período <input id="editPeriodo" class="form-control" type="number" min="1" step="1" required></label>
+                                <label>Tempo (segundos) <input id="editTempo" class="form-control" type="number" min="0" step="any" required></label>
+                                <label>Resultado
+                                    <select id="editStatus" class="form-select" required>
+                                        <option value="S">Sucesso</option>
+                                        <option value="N">Insucesso</option>
+                                        <option value="N/A">N/A</option>
+                                    </select>
+                                </label>
+                                <label>Tem posição
+                                    <select id="editTemPosicao" class="form-select" required>
+                                        <option value="S">Sim</option>
+                                        <option value="N">Não</option>
+                                    </select>
+                                </label>
                             </div>
+                            <label>Submétricas
+                                <select id="editSubmetricas" class="form-select" multiple aria-describedby="editSubmetricasAjuda"></select>
+                                <small id="editSubmetricasAjuda">Use Ctrl ou Cmd para selecionar várias. Ao mudar de métrica, selecione novamente.</small>
+                            </label>
+                            <div id="editCoordenadasSection">
+                                <div class="edit-coordinates-heading">
+                                    <strong>Coordenadas (% do campo)</strong>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnAdicionarCoordenada">Adicionar</button>
+                                </div>
+                                <div id="editCoordenadas"></div>
+                            </div>
+                            <label>Observações <textarea id="editObs" class="form-control" maxlength="255" rows="3"></textarea></label>
+                            <p id="erroEdicaoRegisto" class="text-danger mb-0" role="alert" hidden></p>
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" id="btnCancelarEdicao">Cancelar</button>
-                        <button type="button" class="btn btn-primary" id="btnGuardarEdicao">Guardar Alterações</button>
-                    </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" id="btnCancelarEdicao">Cancelar</button>
+                            <button type="submit" class="btn btn-primary" id="btnGuardarEdicao">Guardar Alterações</button>
+                        </div>
+                    </form>
                 </div>
             </div>
 
@@ -211,6 +229,10 @@
                             <span id="submetricaSelecionada" style="display:none;"> › <span id="submetricaNome">—</span></span>
                         </p>
                         <div id="registoSubmetricasContainer"></div>
+                        <div id="selecaoPosicaoMetrica" class="registo-posicao" hidden>
+                            <p>Para indicar o local, arraste o jogador no campo ou use as setas do teclado.</p>
+                            <p id="posicaoMetricaTexto" aria-live="polite">Local não selecionado (opcional).</p>
+                        </div>
                         <p class="registo-tempo">Tempo: <strong id="tempoRegisto">00:00</strong></p>
                     </div>
                     <div class="registo-botoes" role="group" aria-label="Resultado da ação">

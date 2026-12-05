@@ -1,6 +1,7 @@
 from datetime import date, datetime
+from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class CoordenadaMetricasIn(BaseModel):
@@ -19,7 +20,7 @@ class MetricasIn(BaseModel):
     descricao: str
     unidade: str
     desporto_id: int
-    sempre_visivel: str
+    categoria: int
 
 
 class MetricasOut(MetricasIn):
@@ -45,6 +46,47 @@ class RegistoMetricasOut(RegistoMetricasIn):
     id: int
 
     model_config = {"from_attributes": True}
+
+
+class PosicaoRegistoIn(BaseModel):
+    posicao_X: float = Field(ge=0, le=100)
+    posicao_Y: float = Field(ge=0, le=100)
+
+
+class RegistoMetricasComCoordenadasIn(RegistoMetricasIn):
+    coordenadas: PosicaoRegistoIn | None = None
+
+
+class SubmetricaRegistoOut(BaseModel):
+    id: int
+    descricao: str
+
+
+class PosicaoRegistoOut(BaseModel):
+    posicao_X: float
+    posicao_Y: float
+
+
+class RegistoMetricasDetalhadoOut(RegistoMetricasOut):
+    jogador_nome: str
+    numero_camisola: int | None
+    metrica_descricao: str
+    submetricas: list[SubmetricaRegistoOut]
+    coordenadas: list[PosicaoRegistoOut]
+
+
+class RegistoMetricasEdicaoIn(RegistoMetricasIn):
+    jogador_id: int = Field(gt=0)
+    equipa_id: int = Field(gt=0)
+    jogo_id: int = Field(gt=0)
+    metrica_id: int = Field(gt=0)
+    periodo: int = Field(gt=0)
+    tempo_segundos: float = Field(ge=0, allow_inf_nan=False)
+    sucesso: Literal['S', 'N', 'N/A']
+    tem_posicao: Literal['S', 'N']
+    obs: str | None = Field(default=None, max_length=255)
+    submetrica_ids: list[int] | None = None
+    coordenadas: list[PosicaoRegistoIn] | None = None
 
 
 class MetricasJogoIn(BaseModel):

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -85,7 +86,7 @@ def actualizar(metrica_id: int, dados: MetricasIn, db: Session = Depends(get_db)
     metrica.descricao = dados.descricao
     metrica.unidade = dados.unidade
     metrica.desporto_id = dados.desporto_id
-    metrica.sempre_visivel = dados.sempre_visivel
+    metrica.categoria = dados.categoria
     db.commit()
     db.refresh(metrica)
     return metrica 
@@ -214,6 +215,7 @@ def apagar(registo_metrica_id: int, db: Session = Depends(get_db)):
     reg_metrica = db.query(RegistoMetricas).filter(RegistoMetricas.id == registo_metrica_id).first()
     if not reg_metrica:
         raise HTTPException(status_code=404, detail="RegistoMetrica não encontrada.")
+    db.query(CoordernadasMetricas).filter(CoordernadasMetricas.registo_metrica_id == registo_metrica_id).delete()
     db.delete(reg_metrica)
     db.commit()
 
@@ -459,17 +461,15 @@ def apagar(pos_met_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/metricas/registo", response_model=RegistoMetricasOut, status_code=201)
-def registar_metrica(dados: RegistoMetricasIn, db: Session = Depends(get_db)):
+def registar_metrica(dados: RegistoMetricasComCoordenadasIn, db: Session = Depends(get_db)):
     """
     Registar uma métrica durante o jogo.
     Cria um registo de métrica associado ao jogador, posição e momento do jogo.
     """
-    # Excluir submetrica_id do modelo antes de criar o registo
-    dados_dict = dados.model_dump(exclude={'submetrica_id'})
+    dados_dict = dados.model_dump(exclude={'submetrica_id', 'coordenadas'})
     reg_metrica = RegistoMetricas(**dados_dict)
     db.add(reg_metrica)
-    db.commit()
-    db.refresh(reg_metrica)
+    db.flush()
     
     if dados.submetrica_id:
         reg_submetrica = RegistoSubMetricas(
@@ -477,22 +477,63 @@ def registar_metrica(dados: RegistoMetricasIn, db: Session = Depends(get_db)):
             submetrica_id=dados.submetrica_id
         )
         db.add(reg_submetrica)
-        db.commit()
-    
+
+    if dados.coordenadas is not None:
+        db.add(CoordernadasMetricas(
+            registo_metrica_id=reg_metrica.id,
+            **dados.coordenadas.model_dump()
+        ))
+
+    db.commit()
+    db.refresh(reg_metrica)
     return reg_metrica
 
 
-@router.get("/metricas/registo/jogo/{jogo_id}", response_model=list[RegistoMetricasOut])
+@router.get("/metricas/registo/jogo/{jogo_id}", response_model=list[RegistoMetricasDetalhadoOut])
 def listar_registos_jogo(jogo_id: int, db: Session = Depends(get_db)):
     """
     Listar todos os registos de métricas de um jogo específico.
     """
     registos = db.query(RegistoMetricas).filter(RegistoMetricas.jogo_id == jogo_id).order_by(RegistoMetricas.id.desc()).all()
-    return registos
+    if not registos:
+        return []
+
+    ids = [registo.id for registo in registos]
+    jogadores = {j.id: j for j in db.query(Jogadores).filter(Jogadores.id.in_([r.jogador_id for r in registos])).all()}
+    metricas = {m.id: m for m in db.query(Metricas).filter(Metricas.id.in_([r.metrica_id for r in registos])).all()}
+    submetricas = {registo.id: [] for registo in registos}
+    for registo_id, submetrica_id, descricao in db.query(
+        RegistoSubMetricas.registo_metrica_id, SubMetricas.id, SubMetricas.descricao
+    ).join(SubMetricas, SubMetricas.id == RegistoSubMetricas.submetrica_id).filter(
+        RegistoSubMetricas.registo_metrica_id.in_(ids)
+    ).order_by(SubMetricas.id).all():
+        submetricas[registo_id].append({'id': submetrica_id, 'descricao': descricao})
+
+    coordenadas = {registo.id: [] for registo in registos}
+    for coordenada in db.query(CoordernadasMetricas).filter(
+        CoordernadasMetricas.registo_metrica_id.in_(ids)
+    ).order_by(CoordernadasMetricas.id).all():
+        coordenadas[coordenada.registo_metrica_id].append({
+            'posicao_X': coordenada.posicao_X, 'posicao_Y': coordenada.posicao_Y
+        })
+
+    resultado = []
+    for registo in registos:
+        jogador = jogadores[registo.jogador_id]
+        dados = RegistoMetricasOut.model_validate(registo).model_dump()
+        dados.update({
+            'jogador_nome': ' '.join(filter(None, [jogador.primeiro_nome, jogador.apelido])),
+            'numero_camisola': jogador.numero_camisola,
+            'metrica_descricao': metricas[registo.metrica_id].descricao,
+            'submetricas': submetricas[registo.id],
+            'coordenadas': coordenadas[registo.id]
+        })
+        resultado.append(dados)
+    return resultado
 
 
 @router.put("/metricas/registo/{registo_id}", response_model=RegistoMetricasOut)
-def atualizar_registo(registo_id: int, dados: RegistoMetricasIn, db: Session = Depends(get_db)):
+def atualizar_registo(registo_id: int, dados: RegistoMetricasEdicaoIn, db: Session = Depends(get_db)):
     """
     Atualizar um registo de métrica existente.
     """
@@ -500,12 +541,46 @@ def atualizar_registo(registo_id: int, dados: RegistoMetricasIn, db: Session = D
     if not registo:
         raise HTTPException(status_code=404, detail="Registo de métrica não encontrado.")
     
-    # Atualizar os campos (excluindo o id)
-    dados_dict = dados.model_dump(exclude={'submetrica_id'})
-    for key, value in dados_dict.items():
-        setattr(registo, key, value)
-    
-    db.commit()
+    if dados.submetrica_ids is not None:
+        if len(set(dados.submetrica_ids)) != len(dados.submetrica_ids):
+            raise HTTPException(status_code=422, detail="As submétricas não podem estar repetidas.")
+        ids_submetricas = dados.submetrica_ids
+    else:
+        ids_submetricas = [s.submetrica_id for s in db.query(RegistoSubMetricas).filter(
+            RegistoSubMetricas.registo_metrica_id == registo_id
+        ).all()]
+    if ids_submetricas:
+        validas = db.query(SubMetricas).filter(
+            SubMetricas.id.in_(ids_submetricas), SubMetricas.metrica_id == dados.metrica_id
+        ).count()
+        if validas != len(ids_submetricas):
+            raise HTTPException(status_code=422, detail="As submétricas devem pertencer à métrica selecionada.")
+
+    if dados.coordenadas is not None and (bool(dados.coordenadas) != (dados.tem_posicao == 'S')):
+        raise HTTPException(status_code=422, detail="Indique coordenadas apenas quando o registo tem posição.")
+    if dados.coordenadas is None and dados.tem_posicao != registo.tem_posicao:
+        raise HTTPException(status_code=422, detail="Indique as coordenadas ao alterar a posição do registo.")
+
+    dados_dict = dados.model_dump(exclude={'submetrica_id', 'submetrica_ids', 'coordenadas'})
+    try:
+        with db.no_autoflush:
+            for key, value in dados_dict.items():
+                setattr(registo, key, value)
+
+            if dados.submetrica_ids is not None:
+                db.query(RegistoSubMetricas).filter(RegistoSubMetricas.registo_metrica_id == registo_id).delete()
+                for submetrica_id in dados.submetrica_ids:
+                    db.add(RegistoSubMetricas(registo_metrica_id=registo_id, submetrica_id=submetrica_id))
+
+            if dados.coordenadas is not None:
+                db.query(CoordernadasMetricas).filter(CoordernadasMetricas.registo_metrica_id == registo_id).delete()
+                for coordenada in dados.coordenadas:
+                    db.add(CoordernadasMetricas(registo_metrica_id=registo_id, **coordenada.model_dump()))
+
+        db.commit()
+    except IntegrityError as erro:
+        db.rollback()
+        raise HTTPException(status_code=422, detail="Não foi possível guardar o registo. Verifique os IDs indicados.") from erro
     db.refresh(registo)
     return registo
 
@@ -521,6 +596,7 @@ def deletar_registo(registo_id: int, db: Session = Depends(get_db)):
     
     # Deletar registos de submétricas associadas
     db.query(RegistoSubMetricas).filter(RegistoSubMetricas.registo_metrica_id == registo_id).delete()
+    db.query(CoordernadasMetricas).filter(CoordernadasMetricas.registo_metrica_id == registo_id).delete()
     
     db.delete(registo)
     db.commit()
