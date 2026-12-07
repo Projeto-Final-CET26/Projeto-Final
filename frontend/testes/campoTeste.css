@@ -3,6 +3,7 @@
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     color: #17211d;
     background: #f3f6f4;
+    --app-navbar-height: 72px;
 }
 
 body {
@@ -12,13 +13,239 @@ body {
     background: #f3f6f4;
 }
 
+.app-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    min-height: var(--app-navbar-height);
+    align-items: center;
+    gap: 30px;
+    padding: 0 28px;
+    color: #f5faf7;
+    background: #17362a;
+    box-shadow: 0 3px 14px rgb(15 35 26 / 14%);
+}
+
+.app-brand,
+.app-navigation,
+.app-navbar-right,
+.app-user,
+.app-match-tag {
+    display: flex;
+    align-items: center;
+}
+
+.app-brand {
+    flex: 0 0 220px;
+    gap: 10px;
+}
+
+.app-brand-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border-radius: 9px;
+    color: #153528;
+    background: #a7e2bb;
+    font-size: 19px;
+}
+
+.app-brand-copy,
+.app-user-copy,
+.app-match-tag > span:last-child {
+    display: grid;
+    gap: 2px;
+}
+
+.app-brand-copy strong {
+    font-size: 0.84rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.app-brand-copy strong span {
+    color: #a7e2bb;
+}
+
+.app-brand-copy small {
+    color: #a6b9ae;
+    font-size: 0.57rem;
+    font-weight: 650;
+}
+
+.app-navigation {
+    align-self: stretch;
+    gap: 4px;
+}
+
+.app-nav-item {
+    position: relative;
+    display: inline-flex;
+    min-height: 100%;
+    align-items: center;
+    padding: 0 12px;
+    color: #c1d0c8;
+    font-size: 0.83rem;
+    font-weight: 550;
+    white-space: nowrap;
+}
+
+.app-nav-item.is-current {
+    color: #fff;
+}
+
+.app-nav-item.is-current::after {
+    position: absolute;
+    right: 12px;
+    bottom: 0;
+    left: 12px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: #a7e2bb;
+    content: "";
+}
+
+.app-navbar-right {
+    gap: 22px;
+    margin-left: auto;
+}
+
+.app-match-tag {
+    gap: 8px;
+    padding-right: 20px;
+    border-right: 1px solid rgb(255 255 255 / 17%);
+}
+
+.app-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef756c;
+    box-shadow: 0 0 0 3px rgb(239 117 108 / 16%);
+}
+
+.app-match-tag strong {
+    color: #f29188;
+    font-size: 0.64rem;
+    line-height: 1.1;
+}
+
+.app-match-tag small,
+.app-user-copy small {
+    color: #aec0b6;
+    font-size: 0.64rem;
+}
+
+.app-user {
+    gap: 9px;
+}
+
+.app-user-avatar {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 30%);
+    border-radius: 50%;
+    color: #17362a;
+    background: #e4c59d;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.app-user-copy strong {
+    font-size: 0.75rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.app-user-chevron {
+    margin-left: 2px;
+    color: #aec0b6;
+}
+
+@media (max-width: 1100px) {
+    .app-navbar {
+        gap: 14px;
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .app-brand {
+        flex-basis: 190px;
+    }
+
+    .app-nav-item {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+
+    .app-navbar-right {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 760px) {
+    .app-nav-item:not(.is-current) {
+        display: none;
+    }
+
+    .app-navigation {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .app-navbar {
+        gap: 12px;
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .app-brand {
+        flex: 0 1 auto;
+        gap: 8px;
+    }
+
+    .app-brand-copy strong {
+        font-size: 0.75rem;
+    }
+
+    .app-brand-copy small,
+    .app-navigation,
+    .app-user-copy,
+    .app-user-chevron {
+        display: none;
+    }
+
+    .app-navbar-right {
+        gap: 10px;
+    }
+
+    .app-match-tag {
+        gap: 7px;
+        padding-right: 10px;
+    }
+
+    .app-match-tag small {
+        font-size: 0.57rem;
+    }
+
+    .app-user-avatar {
+        width: 34px;
+        height: 34px;
+    }
+}
+
 .match-layout {
     min-height: 100vh;
 }
 
 .players-sidebar {
     position: fixed;
-    inset: 0 auto 0 0;
+    inset: var(--app-navbar-height) auto 0 0;
     display: flex;
     flex-direction: column;
     width: 350px;
@@ -365,7 +592,7 @@ body {
 
 .actions-sidebar {
     position: fixed;
-    inset: 0 0 0 auto;
+    inset: var(--app-navbar-height) 0 0 auto;
     display: flex;
     width: 500px;
     flex-direction: column;
