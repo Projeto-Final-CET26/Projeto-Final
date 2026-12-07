@@ -78,8 +78,6 @@ function restaurarCronometro() {
 }
 
 // Variáveis para registo de métrica
-let metricaSelecionada = null;
-let submetricaSelecionada = null;
 let coordenadasMetrica = null
 let posicaoEmSelecao = false
 let previaPosicao = { x: 50, y: 50 }
@@ -193,7 +191,6 @@ function reiniciarCronometro() {
   periodo = 1;
   limparTempoCronometro();
   atualizarTextoPeriodo();
-  $('#btnPeriodo').text('Atualizar Período');
   guardarCronometro();
 }
 
@@ -201,42 +198,6 @@ function atualizarTextoPeriodo() {
   const infoDesporto = DESPORTOS[desporto];
   const nomePeriodo = infoDesporto.nomes[periodo - 1] || periodo;
   $('#periodo').text(nomePeriodo);
-  $('#btnPeriodo').text(periodo === infoDesporto.periodos ? 'Terminar Análise' : 'Atualizar Período');
-}
-
-function atualizarPeriodo() {
-  const infoDesporto = DESPORTOS[desporto];
-
-  // Se ainda não estamos no último período, avança para o próximo
-  if (periodo < infoDesporto.periodos) {
-    periodo++;
-
-    atualizarTextoPeriodo();
-
-    // Reinicia o relógio quando muda de período (a partir do 2º)
-    if (periodo > 1) {
-      limparTempoCronometro();
-    }
-
-    // Se acabámos de entrar no último período, muda logo o botão para "Terminar Análise"
-    if (periodo === infoDesporto.periodos) {
-      $('#btnPeriodo').text('Terminar Análise');
-    }
-    guardarCronometro();
-  } else {
-    // O utilizador clicou em "Terminar Análise" no último período
-    pausarCronometro();
-    console.log('Análise terminada!');
-  }
-}
-
-function voltarPeriodo(){
-    if(periodo > 1){
-        periodo -= 1
-        atualizarTextoPeriodo()
-        atualizarCronometro()
-        guardarCronometro()
-    }
 }
 
 const listasCarregadas = { titulares: false, suplentes: false }
@@ -736,18 +697,6 @@ function mostrarOpcoesResultado(resultados, metricaChip) {
   )
 }
 
-
-function mostrarMensagemRegisto(mensagem, sucesso) {
-  const $msg = $('#mensagemRegistoMetrica')
-  $msg.text(mensagem)
-  $msg.removeClass('sucesso erro')
-  $msg.addClass(sucesso ? 'sucesso' : 'erro')
-  $msg.prop('hidden', false)
-  
-  setTimeout(() => {
-    $msg.prop('hidden', true)
-  }, 4000)
-}
 
 function carregarHistoricoRegistos(){
   const pedidoId = ++pedidoHistoricoAtual
@@ -1709,8 +1658,6 @@ $(function () {
 
     if (selecionado) {
       $('#registoMetricaSection').prop('hidden', true)
-      metricaSelecionada = null
-      submetricaSelecionada = null
       return
     }
 
@@ -1723,13 +1670,6 @@ $(function () {
       return
     }
 
-    // Atualizar secção de registo com a métrica selecionada
-    metricaSelecionada = {
-      id: chip.data('metrica-id'),
-      descricao: chip.text().trim()
-    }
-    submetricaSelecionada = null
-    
     getSubmetricasByMetrica(
       chip.attr('data-metrica-id'),
       chip.closest('.category-metrics'),
@@ -1768,8 +1708,6 @@ $(function () {
       $('.actions-sidebar .submetric-list').remove()
       pedidoSubmetricasAtual++
       $('#jogadorSelecionado').text('Nenhum jogador selecionado')
-      metricaSelecionada = null
-      submetricaSelecionada = null
       $('#registoMetricaSection').prop('hidden', true)
       return
     }
