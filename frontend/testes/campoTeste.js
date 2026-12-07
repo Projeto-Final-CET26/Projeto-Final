@@ -1668,7 +1668,7 @@ $(function () {
     $('#seccaoPosicaoMetrica').prop('hidden', true)
     if ($(this).attr('aria-pressed') !== 'true') {
       $('.metric-chip').attr('aria-pressed', 'false')
-      $('.submetric-list').remove()
+      $('.actions-sidebar .submetric-list').remove()
       pedidoSubmetricasAtual++
     }
     $(this).attr('aria-pressed', 'true')
@@ -1684,7 +1684,7 @@ $(function () {
     const jaAberta = categoria.attr('aria-expanded') === 'true'
     $('.metric-category-chip').attr('aria-expanded', 'false')
     $('#metricasDaCategoria').prop('hidden', true).empty()
-    $('.submetric-list').remove()
+    $('.actions-sidebar .submetric-list').remove()
     pedidoSubmetricasAtual++
 
     if (!jaAberta) {
@@ -1700,7 +1700,7 @@ $(function () {
     $('#seccaoPosicaoMetrica').prop('hidden', selecionado)
     $('.quick-action-chip, .metric-chip').attr('aria-pressed', 'false')
     $('.submetric-chip').attr('aria-pressed', 'false')
-    $('.submetric-list').remove()
+    $('.actions-sidebar .submetric-list').remove()
     $('.submetric-section-label, .metric-result-heading, .metric-result-options').remove()
     pedidoSubmetricasAtual++
     
@@ -1765,7 +1765,7 @@ $(function () {
       $('#porPosicaoMetricas').prop('disabled', true).attr('aria-pressed', 'false')
       $('#metricasPosicao').prop('hidden', true).empty()
       $('.metric-chip').attr('aria-pressed', 'false')
-      $('.submetric-list').remove()
+      $('.actions-sidebar .submetric-list').remove()
       pedidoSubmetricasAtual++
       $('#jogadorSelecionado').text('Nenhum jogador selecionado')
       metricaSelecionada = null
@@ -1783,7 +1783,7 @@ $(function () {
     $('#todasMetricas').attr('aria-expanded', 'false')
     $('#categoriasMetricas').prop('hidden', true)
     $('.metric-chip').attr('aria-pressed', 'false')
-    $('.submetric-list').remove()
+    $('.actions-sidebar .submetric-list').remove()
     pedidoSubmetricasAtual++
     $('#metricasPosicao').prop('hidden', true).empty()
 
