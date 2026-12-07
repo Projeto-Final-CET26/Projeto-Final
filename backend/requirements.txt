@@ -4,3 +4,4 @@ sqlalchemy
 pymysql
 cryptography
 pwdlib
+pwdlib[argon2]
