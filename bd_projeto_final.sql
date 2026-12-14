@@ -1,8 +1,8 @@
 -- --------------------------------------------------------
--- Anfitrião:                    127.0.0.1
--- Versão do servidor:           8.4.3 - MySQL Community Server - GPL
--- SO do servidor:               Win64
--- HeidiSQL Versão:              12.17.0.7270
+-- Host:                         127.0.0.1
+-- Server version:               8.4.3 - MySQL Community Server - GPL
+-- Server OS:                    Win64
+-- HeidiSQL Version:             12.17.0.7270
 -- --------------------------------------------------------
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
@@ -15,11 +15,28 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 
--- A despejar estrutura da base de dados para projeto_final
+-- Dumping database structure for projeto_final
 CREATE DATABASE IF NOT EXISTS `projeto_final` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 USE `projeto_final`;
 
--- A despejar estrutura para tabela projeto_final.campo
+-- Dumping structure for table projeto_final.adversario
+DROP TABLE IF EXISTS `adversario`;
+CREATE TABLE IF NOT EXISTS `adversario` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `equipa_id` int NOT NULL DEFAULT '0',
+  `nome` varchar(50) COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0',
+  `cidade` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT '0',
+  `logo_url` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+  PRIMARY KEY (`id`),
+  KEY `FK_adversario_equipa` (`equipa_id`),
+  CONSTRAINT `FK_adversario_equipa` FOREIGN KEY (`equipa_id`) REFERENCES `equipa` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Dumping data for table projeto_final.adversario: ~0 rows (approximately)
+INSERT INTO `adversario` (`id`, `equipa_id`, `nome`, `cidade`, `logo_url`) VALUES
+	(1, 1, 'h', 'u', 'u');
+
+-- Dumping structure for table projeto_final.campo
 DROP TABLE IF EXISTS `campo`;
 CREATE TABLE IF NOT EXISTS `campo` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -30,22 +47,22 @@ CREATE TABLE IF NOT EXISTS `campo` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.campo: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.campo: ~0 rows (approximately)
 INSERT INTO `campo` (`id`, `nome`, `morada`, `cidade`, `capacidade`) VALUES
 	(1, 'Lusitano da Luz', '', '', 0);
 
--- A despejar estrutura para tabela projeto_final.categoria_metricas
+-- Dumping structure for table projeto_final.categoria_metricas
 DROP TABLE IF EXISTS `categoria_metricas`;
 CREATE TABLE IF NOT EXISTS `categoria_metricas` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `desc` varchar(50) COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0',
+  `desc` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0',
   `desporto_id` int NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   KEY `FK_categoria_metricas_desportos` (`desporto_id`),
   CONSTRAINT `FK_categoria_metricas_desportos` FOREIGN KEY (`desporto_id`) REFERENCES `desportos` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=52 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.categoria_metricas: ~17 rows (aproximadamente)
+-- Dumping data for table projeto_final.categoria_metricas: ~17 rows (approximately)
 INSERT INTO `categoria_metricas` (`id`, `desc`, `desporto_id`) VALUES
 	(35, 'Ataque', 1),
 	(36, 'Defesa', 1),
@@ -65,7 +82,7 @@ INSERT INTO `categoria_metricas` (`id`, `desc`, `desporto_id`) VALUES
 	(50, 'Transição', 4),
 	(51, 'Disciplina e Sanções', 4);
 
--- A despejar estrutura para tabela projeto_final.competicao
+-- Dumping structure for table projeto_final.competicao
 DROP TABLE IF EXISTS `competicao`;
 CREATE TABLE IF NOT EXISTS `competicao` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -74,9 +91,9 @@ CREATE TABLE IF NOT EXISTS `competicao` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.competicao: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.competicao: ~0 rows (approximately)
 
--- A despejar estrutura para tabela projeto_final.coordenadas_metrica
+-- Dumping structure for table projeto_final.coordenadas_metrica
 DROP TABLE IF EXISTS `coordenadas_metrica`;
 CREATE TABLE IF NOT EXISTS `coordenadas_metrica` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -86,11 +103,14 @@ CREATE TABLE IF NOT EXISTS `coordenadas_metrica` (
   PRIMARY KEY (`id`),
   KEY `FK__metricas_id` (`registo_metrica_id`) USING BTREE,
   CONSTRAINT `FK_coordenadas_metrica_registo_metrica` FOREIGN KEY (`registo_metrica_id`) REFERENCES `registo_metrica` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.coordenadas_metrica: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.coordenadas_metrica: ~1 rows (approximately)
+INSERT INTO `coordenadas_metrica` (`id`, `registo_metrica_id`, `posicao_X`, `posicao_Y`) VALUES
+	(1, 21, 88.220000, 40.460000),
+	(2, 22, 83.360000, 27.290000);
 
--- A despejar estrutura para tabela projeto_final.desportos
+-- Dumping structure for table projeto_final.desportos
 DROP TABLE IF EXISTS `desportos`;
 CREATE TABLE IF NOT EXISTS `desportos` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -99,14 +119,14 @@ CREATE TABLE IF NOT EXISTS `desportos` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.desportos: ~4 rows (aproximadamente)
+-- Dumping data for table projeto_final.desportos: ~4 rows (approximately)
 INSERT INTO `desportos` (`id`, `nome`, `icone_url`) VALUES
 	(1, 'Basquetebol', NULL),
 	(2, 'Futebol', NULL),
 	(3, 'Voleibol', NULL),
 	(4, 'Andebol', NULL);
 
--- A despejar estrutura para tabela projeto_final.epoca
+-- Dumping structure for table projeto_final.epoca
 DROP TABLE IF EXISTS `epoca`;
 CREATE TABLE IF NOT EXISTS `epoca` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -114,7 +134,7 @@ CREATE TABLE IF NOT EXISTS `epoca` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.epoca: ~27 rows (aproximadamente)
+-- Dumping data for table projeto_final.epoca: ~27 rows (approximately)
 INSERT INTO `epoca` (`id`, `epoca`) VALUES
 	(2, '2000/2001'),
 	(3, '2001/2002'),
@@ -144,7 +164,7 @@ INSERT INTO `epoca` (`id`, `epoca`) VALUES
 	(27, '2025/2026'),
 	(28, '2026/2027');
 
--- A despejar estrutura para tabela projeto_final.equipa
+-- Dumping structure for table projeto_final.equipa
 DROP TABLE IF EXISTS `equipa`;
 CREATE TABLE IF NOT EXISTS `equipa` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -163,7 +183,7 @@ CREATE TABLE IF NOT EXISTS `equipa` (
   CONSTRAINT `FK_equipa_desportos` FOREIGN KEY (`desporto_id`) REFERENCES `desportos` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.equipa: ~5 rows (aproximadamente)
+-- Dumping data for table projeto_final.equipa: ~5 rows (approximately)
 INSERT INTO `equipa` (`id`, `nome`, `campo_id`, `desporto_id`, `escalao`, `cidade`, `pais`, `ano_fundacao`, `logo_url`) VALUES
 	(1, 'Lusitano FC', 1, 2, '3', 'Évora', 'Portugal', '2026', 'klknlmk'),
 	(2, 'Atlético Lusitano FC', 1, 2, 'Séniores', 'Évora', 'Portugal', '1954', ''),
@@ -171,7 +191,7 @@ INSERT INTO `equipa` (`id`, `nome`, `campo_id`, `desporto_id`, `escalao`, `cidad
 	(4, 'Atlético Lusitano FC', 1, 2, 'Séniores', 'Évora', 'Portugal', '1954', ''),
 	(5, 'Sporting Clube Alentejano', 1, 2, 'Séniores', 'Beja', 'Portugal', '1962', '');
 
--- A despejar estrutura para tabela projeto_final.gestor
+-- Dumping structure for table projeto_final.gestor
 DROP TABLE IF EXISTS `gestor`;
 CREATE TABLE IF NOT EXISTS `gestor` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -186,9 +206,9 @@ CREATE TABLE IF NOT EXISTS `gestor` (
   CONSTRAINT `FK_gestor_utilizadores` FOREIGN KEY (`utilizador_id`) REFERENCES `utilizadores` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.gestor: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.gestor: ~0 rows (approximately)
 
--- A despejar estrutura para tabela projeto_final.jogador
+-- Dumping structure for table projeto_final.jogador
 DROP TABLE IF EXISTS `jogador`;
 CREATE TABLE IF NOT EXISTS `jogador` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -215,7 +235,7 @@ CREATE TABLE IF NOT EXISTS `jogador` (
   CONSTRAINT `FK_jogador_utilizadores` FOREIGN KEY (`utilizador_id`) REFERENCES `utilizadores` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=53 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.jogador: ~51 rows (aproximadamente)
+-- Dumping data for table projeto_final.jogador: ~51 rows (approximately)
 INSERT INTO `jogador` (`id`, `primeiro_nome`, `apelido`, `nacionalidade`, `data_nascimento`, `altura_cm`, `peso_kg`, `foto_url`, `numero_camisola`, `equipa_id`, `desporto_id`, `posicao`, `utilizador_id`) VALUES
 	(2, 'Cristiano', 'Ronaldo', 'Português', '2026-11-03', 180, 75, NULL, 7, 1, 2, 15, NULL),
 	(3, 'Tiago', 'Ferreira', 'Portuguesa', '1998-03-14', 189, 82, NULL, 1, 2, 2, 6, NULL),
@@ -269,7 +289,7 @@ INSERT INTO `jogador` (`id`, `primeiro_nome`, `apelido`, `nacionalidade`, `data_
 	(51, 'David', 'Correia', 'Portuguesa', '2002-06-18', 183, 78.5, NULL, 23, 4, 2, 15, NULL),
 	(52, 'Bernardo', 'Fonseca', 'Portuguesa', '2004-03-11', 184, 77.5, NULL, 25, 4, 2, 15, NULL);
 
--- A despejar estrutura para tabela projeto_final.jogador_equipas
+-- Dumping structure for table projeto_final.jogador_equipas
 DROP TABLE IF EXISTS `jogador_equipas`;
 CREATE TABLE IF NOT EXISTS `jogador_equipas` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -290,36 +310,36 @@ CREATE TABLE IF NOT EXISTS `jogador_equipas` (
   CONSTRAINT `FK__posicoes_` FOREIGN KEY (`posicao_id`) REFERENCES `posicoes` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.jogador_equipas: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.jogador_equipas: ~0 rows (approximately)
 
--- A despejar estrutura para tabela projeto_final.jogo
+-- Dumping structure for table projeto_final.jogo
 DROP TABLE IF EXISTS `jogo`;
 CREATE TABLE IF NOT EXISTS `jogo` (
   `id` int NOT NULL AUTO_INCREMENT,
   `epoca_id` int NOT NULL,
   `campo_id` int NOT NULL,
-  `equipa_casa` int NOT NULL,
-  `equipa_fora` int NOT NULL,
-  `pontos_casa` int NOT NULL,
-  `pontos_fora` int NOT NULL,
+  `equipa_id` int NOT NULL,
+  `adversario_id` int NOT NULL,
+  `pontos_equipa` int NOT NULL,
+  `pontos_adversario` int NOT NULL,
   `data_hora` datetime NOT NULL,
+  `estado` enum('Casa','Fora') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_epoca_id` (`epoca_id`),
   KEY `FK_jogo_campo` (`campo_id`),
-  KEY `FK_jogo_equipa_casa` (`equipa_casa`),
-  KEY `FK_jogo_equipa_fora` (`equipa_fora`),
+  KEY `FK_jogo_equipa_casa` (`equipa_id`) USING BTREE,
+  KEY `FK_jogo_equipa_fora` (`adversario_id`) USING BTREE,
   CONSTRAINT `fk_epoca_id` FOREIGN KEY (`epoca_id`) REFERENCES `epoca` (`id`),
+  CONSTRAINT `FK_jogo_adversario` FOREIGN KEY (`adversario_id`) REFERENCES `adversario` (`id`),
   CONSTRAINT `FK_jogo_campo` FOREIGN KEY (`campo_id`) REFERENCES `campo` (`id`),
-  CONSTRAINT `FK_jogo_equipa_casa` FOREIGN KEY (`equipa_casa`) REFERENCES `equipa` (`id`),
-  CONSTRAINT `FK_jogo_equipa_fora` FOREIGN KEY (`equipa_fora`) REFERENCES `equipa` (`id`)
+  CONSTRAINT `FK_jogo_equipa` FOREIGN KEY (`equipa_id`) REFERENCES `equipa` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.jogo: ~2 rows (aproximadamente)
-INSERT INTO `jogo` (`id`, `epoca_id`, `campo_id`, `equipa_casa`, `equipa_fora`, `pontos_casa`, `pontos_fora`, `data_hora`) VALUES
-	(2, 28, 1, 1, 1, 1, 1, '2026-11-03 09:18:50'),
-	(4, 2, 1, 4, 5, 0, 0, '2026-11-29 15:00:00');
+-- Dumping data for table projeto_final.jogo: ~2 rows (approximately)
+INSERT INTO `jogo` (`id`, `epoca_id`, `campo_id`, `equipa_id`, `adversario_id`, `pontos_equipa`, `pontos_adversario`, `data_hora`, `estado`) VALUES
+	(4, 2, 1, 4, 1, 0, 0, '2026-11-29 15:00:00', 'Casa');
 
--- A despejar estrutura para tabela projeto_final.jogo_jogadores
+-- Dumping structure for table projeto_final.jogo_jogadores
 DROP TABLE IF EXISTS `jogo_jogadores`;
 CREATE TABLE IF NOT EXISTS `jogo_jogadores` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -337,7 +357,7 @@ CREATE TABLE IF NOT EXISTS `jogo_jogadores` (
   CONSTRAINT `KF_jogo_jogo` FOREIGN KEY (`jogo_id`) REFERENCES `jogo` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.jogo_jogadores: ~25 rows (aproximadamente)
+-- Dumping data for table projeto_final.jogo_jogadores: ~25 rows (approximately)
 INSERT INTO `jogo_jogadores` (`id`, `jogo_id`, `equipa_id`, `jogador_id`, `estatuto`, `numero_camisola`) VALUES
 	(1, 4, 4, 28, 'Titular', 1),
 	(2, 4, 4, 35, 'Titular', 2),
@@ -365,7 +385,7 @@ INSERT INTO `jogo_jogadores` (`id`, `jogo_id`, `equipa_id`, `jogador_id`, `estat
 	(24, 4, 4, 51, 'Suplente', 23),
 	(25, 4, 4, 52, 'Suplente', 25);
 
--- A despejar estrutura para tabela projeto_final.jogo_substituicoes
+-- Dumping structure for table projeto_final.jogo_substituicoes
 DROP TABLE IF EXISTS `jogo_substituicoes`;
 CREATE TABLE IF NOT EXISTS `jogo_substituicoes` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -386,9 +406,9 @@ CREATE TABLE IF NOT EXISTS `jogo_substituicoes` (
   CONSTRAINT `FK_jogo_substituicoes_jogo` FOREIGN KEY (`jogo_id`) REFERENCES `jogo` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.jogo_substituicoes: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.jogo_substituicoes: ~0 rows (approximately)
 
--- A despejar estrutura para tabela projeto_final.lesao
+-- Dumping structure for table projeto_final.lesao
 DROP TABLE IF EXISTS `lesao`;
 CREATE TABLE IF NOT EXISTS `lesao` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -409,9 +429,9 @@ CREATE TABLE IF NOT EXISTS `lesao` (
   CONSTRAINT `FK_lesao_zona_lesao` FOREIGN KEY (`zona`) REFERENCES `zona_lesao` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.lesao: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.lesao: ~0 rows (approximately)
 
--- A despejar estrutura para tabela projeto_final.metricas
+-- Dumping structure for table projeto_final.metricas
 DROP TABLE IF EXISTS `metricas`;
 CREATE TABLE IF NOT EXISTS `metricas` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -427,7 +447,7 @@ CREATE TABLE IF NOT EXISTS `metricas` (
   CONSTRAINT `FK_metricas_desportos` FOREIGN KEY (`desporto_id`) REFERENCES `desportos` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=84 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.metricas: ~77 rows (aproximadamente)
+-- Dumping data for table projeto_final.metricas: ~77 rows (approximately)
 INSERT INTO `metricas` (`id`, `descricao`, `unidade`, `desporto_id`, `categoria`, `tem_sucesso`) VALUES
 	(3, 'Remate', 'qtd', 2, 39, 1),
 	(4, 'Lançamento de 2 pontos', 'qtd', 1, 35, 1),
@@ -507,7 +527,7 @@ INSERT INTO `metricas` (`id`, `descricao`, `unidade`, `desporto_id`, `categoria`
 	(82, 'Autogolo', 'qtd', 2, 40, 0),
 	(83, 'Autogolo', 'qtd', 4, 49, 0);
 
--- A despejar estrutura para tabela projeto_final.metricas_jogo
+-- Dumping structure for table projeto_final.metricas_jogo
 DROP TABLE IF EXISTS `metricas_jogo`;
 CREATE TABLE IF NOT EXISTS `metricas_jogo` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -532,9 +552,9 @@ CREATE TABLE IF NOT EXISTS `metricas_jogo` (
   CONSTRAINT `FK_metricas_jogo_equipa` FOREIGN KEY (`equipa_id`) REFERENCES `equipa` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.metricas_jogo: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.metricas_jogo: ~0 rows (approximately)
 
--- A despejar estrutura para tabela projeto_final.posicao_metricas
+-- Dumping structure for table projeto_final.posicao_metricas
 DROP TABLE IF EXISTS `posicao_metricas`;
 CREATE TABLE IF NOT EXISTS `posicao_metricas` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -553,7 +573,7 @@ CREATE TABLE IF NOT EXISTS `posicao_metricas` (
   CONSTRAINT `fk_pm_posicao` FOREIGN KEY (`posicao_id`) REFERENCES `posicoes` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=448 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.posicao_metricas: ~243 rows (aproximadamente)
+-- Dumping data for table projeto_final.posicao_metricas: ~243 rows (approximately)
 INSERT INTO `posicao_metricas` (`id`, `posicao_id`, `metrica_id`, `equipa_id`) VALUES
 	(1, 2, 7, NULL),
 	(2, 1, 7, NULL),
@@ -799,7 +819,7 @@ INSERT INTO `posicao_metricas` (`id`, `posicao_id`, `metrica_id`, `equipa_id`) V
 	(446, NULL, 82, NULL),
 	(447, NULL, 83, NULL);
 
--- A despejar estrutura para tabela projeto_final.posicoes
+-- Dumping structure for table projeto_final.posicoes
 DROP TABLE IF EXISTS `posicoes`;
 CREATE TABLE IF NOT EXISTS `posicoes` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -811,7 +831,7 @@ CREATE TABLE IF NOT EXISTS `posicoes` (
   CONSTRAINT `FK_posicoes_desportos` FOREIGN KEY (`desporto_id`) REFERENCES `desportos` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.posicoes: ~29 rows (aproximadamente)
+-- Dumping data for table projeto_final.posicoes: ~29 rows (approximately)
 INSERT INTO `posicoes` (`id`, `desporto_id`, `nome`, `sigla`) VALUES
 	(1, 1, 'Base', 'PG'),
 	(2, 1, 'Escolta', 'SG'),
@@ -843,7 +863,7 @@ INSERT INTO `posicoes` (`id`, `desporto_id`, `nome`, `sigla`) VALUES
 	(28, 2, 'Médio Esquerdo', 'ME'),
 	(29, 2, 'Médio Direito', 'MD');
 
--- A despejar estrutura para tabela projeto_final.posicoes_secundarias
+-- Dumping structure for table projeto_final.posicoes_secundarias
 DROP TABLE IF EXISTS `posicoes_secundarias`;
 CREATE TABLE IF NOT EXISTS `posicoes_secundarias` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -856,9 +876,9 @@ CREATE TABLE IF NOT EXISTS `posicoes_secundarias` (
   CONSTRAINT `FK__posicoes` FOREIGN KEY (`posicao_id`) REFERENCES `posicoes` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.posicoes_secundarias: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.posicoes_secundarias: ~0 rows (approximately)
 
--- A despejar estrutura para tabela projeto_final.registo_metrica
+-- Dumping structure for table projeto_final.registo_metrica
 DROP TABLE IF EXISTS `registo_metrica`;
 CREATE TABLE IF NOT EXISTS `registo_metrica` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -880,9 +900,9 @@ CREATE TABLE IF NOT EXISTS `registo_metrica` (
   CONSTRAINT `FK_registo_metrica_jogador` FOREIGN KEY (`jogador_id`) REFERENCES `jogador` (`id`),
   CONSTRAINT `FK_registo_metrica_jogo` FOREIGN KEY (`jogo_id`) REFERENCES `jogo` (`id`),
   CONSTRAINT `FK_registo_metrica_metricas` FOREIGN KEY (`metrica_id`) REFERENCES `metricas` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.registo_metrica: ~3 rows (aproximadamente)
+-- Dumping data for table projeto_final.registo_metrica: ~13 rows (approximately)
 INSERT INTO `registo_metrica` (`id`, `jogador_id`, `equipa_id`, `jogo_id`, `metrica_id`, `periodo`, `tempo_segundos`, `sucesso`, `tem_posicao`, `obs`) VALUES
 	(7, 44, 1, 4, 3, 1, 0, 'S', 'S', NULL),
 	(8, 49, 1, 4, 3, 1, 0, 'N/A', 'S', NULL),
@@ -890,9 +910,15 @@ INSERT INTO `registo_metrica` (`id`, `jogador_id`, `equipa_id`, `jogo_id`, `metr
 	(10, 39, 1, 4, 3, 1, 0, 'S', 'S', NULL),
 	(11, 41, 1, 4, 36, 1, 0, 'S', 'S', NULL),
 	(12, 49, 1, 4, 3, 1, 0, 'N', 'S', NULL),
-	(14, 31, 1, 4, 27, 1, 0, 'S', 'S', NULL);
+	(14, 31, 1, 4, 27, 1, 0, 'S', 'S', NULL),
+	(15, 31, 1, 4, 3, 1, 0, 'S', 'N', NULL),
+	(19, 32, 1, 4, 3, 1, 0, 'S', 'N', NULL),
+	(20, 31, 1, 4, 3, 1, 2.994, 'S', 'N', NULL),
+	(21, 35, 1, 4, 3, 1, 95, 'S', 'S', NULL),
+	(22, 37, 1, 4, 3, 1, 0, 'S', 'S', NULL),
+	(23, 37, 1, 4, 3, 1, 27.336, 'S', 'N', NULL);
 
--- A despejar estrutura para tabela projeto_final.registo_submetricas
+-- Dumping structure for table projeto_final.registo_submetricas
 DROP TABLE IF EXISTS `registo_submetricas`;
 CREATE TABLE IF NOT EXISTS `registo_submetricas` (
   `registo_metrica_id` int NOT NULL,
@@ -904,9 +930,11 @@ CREATE TABLE IF NOT EXISTS `registo_submetricas` (
   CONSTRAINT `fk_rms_submetrica` FOREIGN KEY (`submetrica_id`) REFERENCES `submetricas` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.registo_submetricas: ~12 rows (aproximadamente)
+-- Dumping data for table projeto_final.registo_submetricas: ~21 rows (approximately)
 INSERT INTO `registo_submetricas` (`registo_metrica_id`, `submetrica_id`) VALUES
 	(7, 5),
+	(7, 6),
+	(7, 12),
 	(9, 5),
 	(9, 6),
 	(9, 13),
@@ -915,9 +943,18 @@ INSERT INTO `registo_submetricas` (`registo_metrica_id`, `submetrica_id`) VALUES
 	(11, 16),
 	(11, 17),
 	(12, 5),
-	(12, 6);
+	(12, 6),
+	(15, 5),
+	(19, 5),
+	(20, 6),
+	(21, 6),
+	(21, 14),
+	(22, 5),
+	(22, 13),
+	(23, 5),
+	(23, 13);
 
--- A despejar estrutura para tabela projeto_final.submetricas
+-- Dumping structure for table projeto_final.submetricas
 DROP TABLE IF EXISTS `submetricas`;
 CREATE TABLE IF NOT EXISTS `submetricas` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -931,7 +968,7 @@ CREATE TABLE IF NOT EXISTS `submetricas` (
   CONSTRAINT `FK_submetricas_equipa` FOREIGN KEY (`equipa_id`) REFERENCES `equipa` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.submetricas: ~36 rows (aproximadamente)
+-- Dumping data for table projeto_final.submetricas: ~36 rows (approximately)
 INSERT INTO `submetricas` (`id`, `metrica_id`, `descricao`, `equipa_id`) VALUES
 	(5, 3, 'Pontapé de Bicicleta', NULL),
 	(6, 3, 'Cabeceamento', NULL),
@@ -970,7 +1007,7 @@ INSERT INTO `submetricas` (`id`, `metrica_id`, `descricao`, `equipa_id`) VALUES
 	(39, 3, 'De penálti', NULL),
 	(40, 3, 'De livre direto', NULL);
 
--- A despejar estrutura para tabela projeto_final.submetricas_jogo
+-- Dumping structure for table projeto_final.submetricas_jogo
 DROP TABLE IF EXISTS `submetricas_jogo`;
 CREATE TABLE IF NOT EXISTS `submetricas_jogo` (
   `jogo_id` int NOT NULL,
@@ -986,9 +1023,9 @@ CREATE TABLE IF NOT EXISTS `submetricas_jogo` (
   CONSTRAINT `submetricas_jogo_ibfk_3` FOREIGN KEY (`submetrica_id`) REFERENCES `submetricas` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.submetricas_jogo: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.submetricas_jogo: ~0 rows (approximately)
 
--- A despejar estrutura para tabela projeto_final.tipo_competicao
+-- Dumping structure for table projeto_final.tipo_competicao
 DROP TABLE IF EXISTS `tipo_competicao`;
 CREATE TABLE IF NOT EXISTS `tipo_competicao` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -996,9 +1033,9 @@ CREATE TABLE IF NOT EXISTS `tipo_competicao` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.tipo_competicao: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.tipo_competicao: ~0 rows (approximately)
 
--- A despejar estrutura para tabela projeto_final.tipo_utilizador
+-- Dumping structure for table projeto_final.tipo_utilizador
 DROP TABLE IF EXISTS `tipo_utilizador`;
 CREATE TABLE IF NOT EXISTS `tipo_utilizador` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -1006,13 +1043,13 @@ CREATE TABLE IF NOT EXISTS `tipo_utilizador` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.tipo_utilizador: ~3 rows (aproximadamente)
+-- Dumping data for table projeto_final.tipo_utilizador: ~3 rows (approximately)
 INSERT INTO `tipo_utilizador` (`id`, `tipo`) VALUES
 	(1, 'Admin'),
 	(2, 'Gestor'),
 	(3, 'Jogador');
 
--- A despejar estrutura para tabela projeto_final.utilizadores
+-- Dumping structure for table projeto_final.utilizadores
 DROP TABLE IF EXISTS `utilizadores`;
 CREATE TABLE IF NOT EXISTS `utilizadores` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -1028,11 +1065,11 @@ CREATE TABLE IF NOT EXISTS `utilizadores` (
   CONSTRAINT `FK_utilizadores_tipo_utilizador` FOREIGN KEY (`tipo`) REFERENCES `tipo_utilizador` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.utilizadores: ~0 rows (aproximadamente)
+-- Dumping data for table projeto_final.utilizadores: ~0 rows (approximately)
 
--- A despejar estrutura para vista projeto_final.vw_estatisticas_jogador_epoca
+-- Dumping structure for view projeto_final.vw_estatisticas_jogador_epoca
 DROP VIEW IF EXISTS `vw_estatisticas_jogador_epoca`;
--- A criar tabela temporária para vencer erros de dependências VIEW
+-- Creating temporary table to overcome VIEW dependency errors
 CREATE TABLE `vw_estatisticas_jogador_epoca` (
 	`jogador_id` INT NOT NULL,
 	`nome_jogador` VARCHAR(1) NULL COLLATE 'utf8mb4_general_ci',
@@ -1046,9 +1083,9 @@ CREATE TABLE `vw_estatisticas_jogador_epoca` (
 	`percentagem_sucesso` DECIMAL(47,1) NULL
 );
 
--- A despejar estrutura para vista projeto_final.vw_estatisticas_submetricas_jogador_epoca
+-- Dumping structure for view projeto_final.vw_estatisticas_submetricas_jogador_epoca
 DROP VIEW IF EXISTS `vw_estatisticas_submetricas_jogador_epoca`;
--- A criar tabela temporária para vencer erros de dependências VIEW
+-- Creating temporary table to overcome VIEW dependency errors
 CREATE TABLE `vw_estatisticas_submetricas_jogador_epoca` (
 	`jogador_id` INT NOT NULL,
 	`nome_jogador` VARCHAR(1) NULL COLLATE 'utf8mb4_general_ci',
@@ -1062,7 +1099,7 @@ CREATE TABLE `vw_estatisticas_submetricas_jogador_epoca` (
 	`percentagem_da_metrica` DECIMAL(47,1) NULL
 );
 
--- A despejar estrutura para tabela projeto_final.zona_lesao
+-- Dumping structure for table projeto_final.zona_lesao
 DROP TABLE IF EXISTS `zona_lesao`;
 CREATE TABLE IF NOT EXISTS `zona_lesao` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -1071,7 +1108,7 @@ CREATE TABLE IF NOT EXISTS `zona_lesao` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- A despejar dados para tabela projeto_final.zona_lesao: ~26 rows (aproximadamente)
+-- Dumping data for table projeto_final.zona_lesao: ~26 rows (approximately)
 INSERT INTO `zona_lesao` (`id`, `descricao`, `segmento`) VALUES
 	(1, 'Cabeça / Crânio', 'Cabeça e Pescoço'),
 	(2, 'Rosto / Face', 'Cabeça e Pescoço'),
@@ -1100,7 +1137,7 @@ INSERT INTO `zona_lesao` (`id`, `descricao`, `segmento`) VALUES
 	(25, 'Pé / Dedos do Pé', 'Membros Inferiores'),
 	(26, 'Planta do Pé / Fascia Plantar', 'Membros Inferiores');
 
--- A despejar estrutura para disparador projeto_final.trg_inserir_gestor_automatico
+-- Dumping structure for trigger projeto_final.trg_inserir_gestor_automatico
 DROP TRIGGER IF EXISTS `trg_inserir_gestor_automatico`;
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
@@ -1112,12 +1149,12 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- A remover tabela temporária e a criar estrutura VIEW final
+-- Removing temporary table and create final VIEW structure
 DROP TABLE IF EXISTS `vw_estatisticas_jogador_epoca`;
 CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `vw_estatisticas_jogador_epoca` AS select `jogador`.`id` AS `jogador_id`,trim(concat_ws(' ',`jogador`.`primeiro_nome`,`jogador`.`apelido`)) AS `nome_jogador`,`jogo`.`epoca_id` AS `epoca_id`,`metricas`.`id` AS `metrica_id`,`metricas`.`descricao` AS `metrica`,sum(`metricas_jogo`.`valor`) AS `total_epoca`,avg(`metricas_jogo`.`valor`) AS `media_por_jogo`,count(distinct `metricas_jogo`.`jogo_id`) AS `jogos`,sum(`metricas_jogo`.`sucessos`) AS `sucessos_epoca`,if((`metricas`.`tem_sucesso` = 1),round(((100 * sum(`metricas_jogo`.`sucessos`)) / nullif(sum(`metricas_jogo`.`valor`),0)),1),NULL) AS `percentagem_sucesso` from (((`metricas_jogo` join `jogador` on((`jogador`.`id` = `metricas_jogo`.`jogador_id`))) join `jogo` on((`jogo`.`id` = `metricas_jogo`.`jogo_id`))) join `metricas` on((`metricas`.`id` = `metricas_jogo`.`metrica_id`))) group by `jogador`.`id`,`jogador`.`primeiro_nome`,`jogador`.`apelido`,`jogo`.`epoca_id`,`metricas`.`id`,`metricas`.`descricao`,`metricas`.`tem_sucesso`
 ;
 
--- A remover tabela temporária e a criar estrutura VIEW final
+-- Removing temporary table and create final VIEW structure
 DROP TABLE IF EXISTS `vw_estatisticas_submetricas_jogador_epoca`;
 CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `vw_estatisticas_submetricas_jogador_epoca` AS select `t`.`jogador_id` AS `jogador_id`,`t`.`nome_jogador` AS `nome_jogador`,`t`.`epoca_id` AS `epoca_id`,`t`.`metrica_id` AS `metrica_id`,`t`.`metrica` AS `metrica`,`t`.`submetrica_id` AS `submetrica_id`,`t`.`submetrica` AS `submetrica`,`t`.`total_epoca` AS `total_epoca`,`t`.`jogos` AS `jogos`,round(((100 * `t`.`total_epoca`) / nullif(`e`.`total_epoca`,0)),1) AS `percentagem_da_metrica` from ((select `j`.`id` AS `jogador_id`,trim(concat_ws(' ',`j`.`primeiro_nome`,`j`.`apelido`)) AS `nome_jogador`,`g`.`epoca_id` AS `epoca_id`,`m`.`id` AS `metrica_id`,`m`.`descricao` AS `metrica`,`s`.`id` AS `submetrica_id`,`s`.`descricao` AS `submetrica`,sum(`sj`.`valor`) AS `total_epoca`,count(distinct `sj`.`jogo_id`) AS `jogos` from ((((`submetricas_jogo` `sj` join `submetricas` `s` on((`s`.`id` = `sj`.`submetrica_id`))) join `metricas` `m` on((`m`.`id` = `s`.`metrica_id`))) join `jogador` `j` on((`j`.`id` = `sj`.`jogador_id`))) join `jogo` `g` on((`g`.`id` = `sj`.`jogo_id`))) group by `j`.`id`,`j`.`primeiro_nome`,`j`.`apelido`,`g`.`epoca_id`,`m`.`id`,`m`.`descricao`,`s`.`id`,`s`.`descricao`) `t` left join `vw_estatisticas_jogador_epoca` `e` on(((`e`.`jogador_id` = `t`.`jogador_id`) and (`e`.`epoca_id` = `t`.`epoca_id`) and (`e`.`metrica_id` = `t`.`metrica_id`))))
 ;
