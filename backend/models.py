@@ -68,6 +68,15 @@ class Desportos(Base):
 class ZonaLesao(Base):
     __table__ = Table("zona_lesao", Base.metadata, autoload_with=engine)
 
+class Ligas(Base):
+    __table__ = Table("liga", Base.metadata, autoload_with=engine)
+
+class Paises(Base):
+    __table__ = Table("pais", Base.metadata, autoload_with=engine)
+
+class Equipas(Base):
+    __table__ = Table("equipa", Base.metadata, autoload_with=engine)
+
 
 
 
