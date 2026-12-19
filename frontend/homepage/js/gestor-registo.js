@@ -99,7 +99,7 @@ function getLigas() {
         error: function (erro) {
             let html = '';
             if (erro.status == 404) {
-                html = `<option value="" class="league-empty-option" selected disabled>Sem ligas disponíveis neste país</option>`;
+                html = `<option value="" class="league-empty-option" selected disabled>Sem ligas disponíveis</option>`;
             }
             $('#liga').toggleClass('league-empty', erro.status == 404).html(html);
             $('#equipas').html('');
@@ -198,6 +198,111 @@ function pesquisarEquipas() {
         error: function (erro) {
             console.log('Erro ao pesquisar equipas:', erro.status, erro.responseText);
         }
+    });
+}
+
+//Funções do modal
+
+// Atualiza o nome e a bandeira do país selecionado no modal
+function actualizarPaisModal(){
+    let pais = $('#equipa-modal-pais option:selected');
+    let logo = pais.attr('data-logo');
+
+    $('#equipa-modal-pais-nome').text(pais.text().trim());
+
+    if(logo){
+        $('#equipa-modal-pais-logo').attr('src', logo).removeAttr('hidden');
+    }else{
+        $('#equipa-modal-pais-logo').attr('hidden', true);
+    }
+}
+
+
+// Vai buscar as ligas do país selecionado no modal
+function getLigasModal(){
+    let pais_id = $('#equipa-modal-pais').val();
+
+    $('#equipa-modal-liga').html('<option value="">A carregar ligas...</option>');
+
+    if(!pais_id){
+        $('#equipa-modal-liga').html('<option value="">Selecione uma liga</option>');
+        return;
+    }
+
+    $.ajax({
+        url: url + '/ligas/pais/' + pais_id,
+        method: 'GET',
+
+        success: function(ligas){
+            let html = '<option value="">Selecione uma liga</option>';
+
+            ligas.forEach(function(liga){
+                html += `
+                    <option value="${liga.id}">
+                        ${liga.desc}
+                    </option>
+                `;
+            });
+
+            $('#equipa-modal-liga').html(html);
+        },
+
+        error: function(erro){
+            let mensagem = erro.status == 404
+                ? 'Sem ligas disponíveis'
+                : 'Erro ao carregar ligas';
+
+            $('#equipa-modal-liga').html(`
+                <option value="">${mensagem}</option>
+            `);
+        }
+    });
+}
+
+function criarEquipa() {
+    let nome = $('#equipa-modal-nome').val().trim();
+    let campo_id = null;
+    let liga_id = $('#equipa-modal-liga').val();
+    let cidade = $('#equipa-modal-cidade').val().trim();
+    let ano_fundacao = $('#equipa-modal-ano').val();
+
+
+    $.ajax({
+        url: `${url}/equipas`,
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            nome,
+            campo_id,
+            liga_id: Number(liga_id),
+            desporto_id: 1,
+            cidade,
+            ano_fundacao,
+            logo_url: null
+        })
+    })
+
+    .done(function(equipa) {
+        alert('Equipa criada!');
+
+        selecaoPendente = {
+            ligaId: equipa.liga_id,
+            equipaId: equipa.id,
+            equipaNome: equipa.nome
+        };
+
+        $('#criarEquipaModal').prop('hidden', true);
+
+        $('#equipa-modal-nome, #equipa-modal-cidade, #equipa-modal-ano').val('');
+        $('#equipa-modal-logo').val('');
+
+        let pais_id = $('#equipa-modal-pais').val();
+        $('#pais').val(pais_id).trigger('change');
+    })
+
+    .fail(function(erro) {
+        console.log('Erro ao criar equipa:', erro.responseJSON);
+        alert('Não foi possível criar a equipa.');
     });
 }
 
@@ -361,6 +466,32 @@ $(document).ready(function () {
         $('#team-nome').text(nome);
         $('#team-options').attr('hidden', true);
         $('#team-picker').attr('aria-expanded', 'false');
+    });
+
+    // Ao abrir o modal, utiliza o país atualmente selecionado na página
+    $('#manualTeam').on('click', function(){
+
+        $('#criarEquipaModal').prop('hidden', false);
+
+        let pais_id = $('#pais').val();
+
+        if(pais_id){
+            $('#equipa-modal-pais').val(pais_id).trigger('change');
+        }
+    });
+
+    // Quando se altera o país no modal, atualiza a bandeira e as ligas
+    $('#equipa-modal-pais').on('change', function(){
+
+        actualizarPaisModal();
+
+        getLigasModal();
+    });
+
+
+    // Botão para criar a equipa
+    $('#criarEquipa').on('click', function(){
+        criarEquipa();
     });
 
     $(document).on('click', function (event) {
