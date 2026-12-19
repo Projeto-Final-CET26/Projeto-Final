@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestor - Modalidade</title>
+    <link rel="stylesheet" href="css/onboarding.css">
+</head>
+<body>
+<main class="onboarding">
+    <div class="shell">
+        <header class="onboarding-header">
+            <a class="brand" href="index.html"><span class="brand-mark">S</span>ScoutLine</a>
+            <nav class="step-progress" aria-label="Passos">
+                <span class="step done"><span class="step-number">✓</span><span>Registo</span></span>
+                <span class="step-line"></span>
+                <span class="step active"><span class="step-number">2</span><span>Modalidade</span></span>
+                <span class="step-line"></span>
+                <span class="step"><span class="step-number">3</span><span>Equipas</span></span>
+                <span class="step-line"></span>
+                <span class="step"><span class="step-number">4</span><span>Plano</span></span>
+            </nav>
+        </header>
+        <section class="onboarding-main">
+            <h1 class="page-title">Selecione a modalidade</h1>
+            <div id="sportForm" class="step-content">
+                <div class="sports-grid" id="sportsGrid" data-sports-source></div>
+                <div class="actions">
+                    <a class="btn btn-secondary" href="gestor-registo.html" style="display:grid;place-items:center;text-decoration:none">Voltar</a>
+                    <button class="btn btn-primary" type="button" data-next>Continuar →</button>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+<script src="../Dependencies/jquery.js"></script>
+<script src="js/onboarding.js"></script>
+</body>
+</html>

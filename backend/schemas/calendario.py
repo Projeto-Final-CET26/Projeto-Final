@@ -72,3 +72,49 @@ class JogoOut(JogoIn):
     id: int
 
     model_config = {"from_attributes": True}
+
+
+class LigaIn(BaseModel):
+    desc: str
+    pais_id: int
+    desporto_id: int
+
+class LigaOut(LigaIn):
+    id: int
+
+    model_config = {"from_attributes": True}
+
+
+class PaisIn(BaseModel):
+    desc: str
+    logo_url: str
+
+class PaisOut(PaisIn):
+    id: int
+
+    model_config = {"from_attributes": True}
+
+
+class EquipaIn(BaseModel):
+    nome: str
+    campo_id: int | None
+    liga_id: int
+    desporto_id: int
+    cidade: str
+    ano_fundacao: int | None
+    logo_url: str | None
+
+class EquipaOut(EquipaIn):
+    id: int
+
+    model_config = {"from_attributes": True}
+
+class EquipaByNome(BaseModel):
+    id: int
+    nome: str
+    liga_id: int
+    pais_id: int 
+
+    model_config = {"from_attributes": True}
+
+

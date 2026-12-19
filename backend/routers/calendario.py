@@ -168,3 +168,134 @@ def obter(desporto_id: int, db: Session = Depends(get_db)):
     if not desporto:
         raise HTTPException(status_code=404, detail="Desporto não encontrado.")
     return desporto
+
+
+#CRUD LIGAS
+
+@router.get("/ligas", response_model=list[LigaOut])
+def listar(db: Session = Depends(get_db)):
+    return db.query(Ligas).all()
+
+
+@router.get("/ligas/{liga_id}", response_model=LigaOut)
+def obter(liga_id: int, db: Session = Depends(get_db)):
+    liga = db.query(Ligas).filter(Ligas.id == liga_id).first()
+    if not liga:
+            raise HTTPException(status_code=404, detail="Liga não encontrada.")
+    
+    return liga
+
+
+@router.post("/ligas", response_model=LigaOut, status_code=201)
+def criar(dados: LigaIn, db: Session = Depends(get_db)):
+    liga = Ligas(**dados.model_dump())
+    db.add(liga)
+    db.commit()
+    db.refresh(liga)
+    return liga 
+
+
+@router.put("/ligas/{liga_id}", response_model=LigaOut)
+def actualizar(liga_id: int, dados: LigaIn, db: Session = Depends(get_db)):
+    liga = db.query(Ligas).filter(Ligas.id == liga_id).first()
+    if not liga:
+        raise HTTPException(status_code=404, detail="Liga não encontrada.")
+    liga.desc = dados.desc
+    liga.pais_id = dados.pais_id
+    liga.desporto_id = dados.desporto_id
+    db.commit()
+    db.refresh(liga)
+    return liga
+
+
+@router.delete("/ligas/{liga_id}", status_code=204)
+def apagar(liga_id: int, db: Session = Depends(get_db)):
+    liga = db.query(Ligas).filter(Ligas.id == liga_id).first()
+    if not liga:
+        raise HTTPException(status_code=404, detail="Liga não encontrada")
+    db.delete(liga)
+    db.commit()
+
+
+#GET LIGAS BY PAIS
+@router.get("/ligas/pais/{pais_id}", response_model=list[LigaOut])
+def obter(pais_id: int, db: Session = Depends(get_db)):
+    liga = db.query(Ligas).join(Paises, Paises.id == Ligas.pais_id).filter(Paises.id == pais_id).all()
+    if not liga:
+            raise HTTPException(status_code=404, detail="Liga não encontrada.")
+    
+    return liga
+
+
+#CRUD PAÍSES
+@router.get("/paises", response_model=list[PaisOut])
+def listar(db: Session = Depends(get_db)):
+    return db.query(Paises).all()
+
+
+#CRUD EQUIPAS
+
+@router.get("/equipas", response_model=list[EquipaOut])
+def listar(db: Session = Depends(get_db)):
+    return db.query(Equipas).all()
+
+
+@router.get("/equipas/{equipa_id}", response_model=EquipaOut)
+def obter(equipa_id: int, db: Session = Depends(get_db)):
+    equipa = db.query(Equipas).filter(Equipas.id == equipa_id).first()
+    if not equipa:
+            raise HTTPException(status_code=404, detail="Equipa não encontrada.")
+    
+    return equipa
+
+
+@router.post("/equipas", response_model=EquipaOut, status_code=201)
+def criar(dados: EquipaIn, db: Session = Depends(get_db)):
+    equipa = Equipas(**dados.model_dump())
+    db.add(equipa)
+    db.commit()
+    db.refresh(equipa)
+    return equipa 
+
+
+@router.put("/equipas/{equipa_id}", response_model=EquipaOut)
+def actualizar(equipa_id: int, dados: EquipaIn, db: Session = Depends(get_db)):
+    equipa = db.query(Equipas).filter(Equipas.id == equipa_id).first()
+    if not equipa:
+        raise HTTPException(status_code=404, detail="Equipa não encontrada.")
+    equipa.nome = dados.nome
+    equipa.campo_id = dados.campo_id
+    equipa.liga_id = dados.liga_id
+    equipa.desporto_id = dados.desporto_id
+    equipa.cidade = dados.cidade
+    equipa.ano_funcacao = dados.ano_funcacao
+    equipa.logo_url = dados.logo_url
+    
+    db.commit()
+    db.refresh(equipa)
+    return equipa
+
+
+@router.delete("/equipas/{equipa_id}", status_code=204)
+def apagar(equipa_id: int, db: Session = Depends(get_db)):
+    equipa = db.query(Equipas).filter(Equipas.id == equipa_id).first()
+    if not equipa:
+        raise HTTPException(status_code=404, detail="Equipa não encontrada")
+    db.delete(equipa)
+    db.commit()
+
+#GET EQUIPAS BY LIGA 
+@router.get("/equipas/liga/{liga_id}", response_model=list[EquipaOut])
+def listar(liga_id: int, db: Session = Depends(get_db)):
+    return db.query(Equipas).filter(
+        Equipas.liga_id == liga_id
+    ).all()
+
+#GET EQUIPAS BY NOME 
+@router.get("/pesquisar/equipas", response_model=list[EquipaByNome])
+def pesquisar(nome: str, db: Session = Depends(get_db)):
+    return db.query(Equipas.id, Equipas.nome, Equipas.liga_id, Paises.id.label('pais_id')).join(
+        Ligas, Ligas.id == Equipas.liga_id).join(
+            Paises, Paises.id == Ligas.pais_id).filter(
+        Equipas.nome.ilike(f"%{nome}%")
+    ).all()

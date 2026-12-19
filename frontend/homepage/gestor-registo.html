@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestor - Registo</title>
+    <link rel="stylesheet" href="css/onboarding.css">
+</head>
+<body>
+<main class="onboarding">
+    <div class="shell">
+        <header class="onboarding-header">
+            <a class="brand" href="index.html"><span class="brand-mark">S</span>ScoutLine</a>
+            <nav class="step-progress" aria-label="Passos">
+                <span class="step active"><span class="step-number">1</span><span>Registo</span></span>
+                <span class="step-line"></span>
+                <span class="step"><span class="step-number">2</span><span>Desporto</span></span>
+                <span class="step-line"></span>
+                <span class="step"><span class="step-number">3</span><span>Equipas</span></span>
+                <span class="step-line"></span>
+                <span class="step"><span class="step-number">4</span><span>Plano</span></span>
+            </nav>
+        </header>
+        <section class="onboarding-main">
+            <h1 class="page-title">Crie a sua conta</h1>
+            <p class="page-subtitle">Comece a configurar o perfil de gestor.</p>
+            <div id="registroForm" class="step-content">
+                <div class="form-grid">
+                    <div class="field"><label for="nome">Nome</label><input id="nome_gestor" name="nome"></div>
+                    <div class="field"><label for="apelido">Apelido</label><input id="apelido_gestor" name="apelido"></div>
+                    <div class="field full"><label for="email">Email</label><input id="email_gestor" name="email" type="email"></div>
+                    <div class="field full"><label for="password">Palavra-passe</label><input id="password_gestor" name="password" type="password"></div>
+                    <div class="field full"><label for="password">Confirme a palavra-passe</label><input id="conf_password_gestor" name="password" type="password"></div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-secondary" type="button" onclick="history.back()">Voltar</button>
+                    <button class="btn btn-primary" type="button" data-next>Continuar →</button>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+<script src="../Dependencies/jquery.js"></script>
+<script src="js/onboarding.js"></script>
+</body>
+</html>
