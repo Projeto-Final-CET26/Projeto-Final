@@ -19,7 +19,7 @@ class GestorOut(GestorIn):
 class JogadorIn(BaseModel):
     primeiro_nome: str
     apelido: str | None
-    nacionalidade: str
+    nacionalidade: int
     data_nascimento: date
     altura_cm: float
     peso_kg: float
@@ -27,13 +27,44 @@ class JogadorIn(BaseModel):
     numero_camisola: int | None
     equipa_id: int
     desporto_id: int
-    posicao: int
+    posicao_id: int
     utilizador_id: int | None
 
 
 class JogadorOut(JogadorIn):
     id: int
 
+    model_config = {"from_attributes": True}
+
+class JogadorByEquipa(BaseModel):
+    id: int
+    primeiro_nome: str
+    apelido: str | None
+    nacionalidade: int
+    data_nascimento: date
+    altura_cm: float
+    peso_kg: float
+    foto_url: str | None
+    numero_camisola: int | None
+    equipa_id: int
+    desporto_id: int
+    posicao_id: int
+    posicao: str
+    utilizador_id: int | None
+
+class JogadorPlantelIn(BaseModel):
+    primeiro_nome: str
+    apelido: str | None
+    nacionalidade: int
+    data_nascimento: date
+    altura_cm: float
+    peso_kg: float
+    foto_url: str | None
+    numero_camisola: int | None
+
+class JogadorPlantelOut(JogadorPlantelIn):
+    id: int
+    
     model_config = {"from_attributes": True}
 
 
@@ -93,6 +124,7 @@ class PosicaoOut(PosicaoIn):
 class PosicaoSecundariaIn(BaseModel):
     posicao_id: int
     jogador_id: int
+    posicao_sigla: str
 
 
 class PosicaoSecundariaOut(PosicaoSecundariaIn):

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestor - Plantel</title>
+    <link rel="stylesheet" href="css/gestor.css">
+</head>
+<body data-active-top="plantel" data-active-side="jogadores">
+    <div id="gestor-navbar"></div>
+
+    <main class="gestor-layout">
+        <aside id="gestor-sidebar" class="gestor-sidebar" aria-label="Navegação do gestor"></aside>
+
+        <section class="gestor-content">
+            <article class="team-summary-card" aria-label="Resumo do plantel">
+                <div class="team-summary-identity">
+                    <div class="team-summary-badge">
+                        <svg viewBox="0 0 84 84" aria-hidden="true">
+                            <path d="M42 3 68 14v21c0 20-12 35-26 46C28 70 16 55 16 35V14z" fill="#eef4f1" stroke="#087858" stroke-width="4"/>
+                            <path d="M42 3v78M16 24h52M16 40h52" stroke="#087858" stroke-width="7"/>
+                            <text x="42" y="78" text-anchor="middle" font-size="10" font-weight="800" fill="#087858">GDM</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Plantel</h1>
+                        <p>GD Montado · Época —</p>
+                    </div>
+                </div>
+                <div class="team-summary-stats">
+                    <div class="team-summary-stat">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <div id = 'allJogadores'><strong>—</strong><span>Jogadores</span></div>
+                    </div>
+                    <div class="team-summary-stat">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+                        <div><strong>—</strong><span>Disponíveis</span></div>
+                    </div>
+                    <div class="team-summary-stat">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 12h6M12 9v6"/></svg>
+                        <div><strong>—</strong><span>Lesionados</span></div>
+                    </div>
+                </div>
+            </article>
+
+            <div class="plantel-grid">
+                <section class="players-panel" aria-labelledby="jogadores-titulo">
+                    <div class="players-panel-heading">
+                        <h2 id="jogadores-titulo">Jogadores</h2>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="players-table">
+                            <thead>
+                                <tr>
+                                    <th>Nº</th>
+                                    <th>Nome</th>
+                                    <th>Posição</th>
+                                    <th>Idade</th>
+                                    <th>Altura</th>
+                                    <th>Peso</th>
+                                    <th>Jogos</th>
+                                    <th>Golos</th>
+                                    <th>Estado</th>
+                                    <th><span class="visually-hidden">Ações</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="jogadores-plantel">
+                                <tr class="players-empty"><td colspan="10">Ainda não há jogadores</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <aside id="jogador-detalhes" class="player-details-card" aria-label="Detalhes do jogador" hidden>
+                    <div class="player-details-profile">
+                        <svg class="player-card-logo" viewBox="0 0 36 36" aria-hidden="true">
+                            <path d="M18 2 31 7v9c0 8-5 15-13 18C10 31 5 24 5 16V7z" fill="#eef4f1" stroke="#087858" stroke-width="2"/>
+                            <path d="M18 2v32M5 12h26M5 21h26" stroke="#087858" stroke-width="3"/>
+                        </svg>
+                        <div class="player-avatar-placeholder">—</div>
+                        <div>
+                            <h2 id="detalhe-nome">Jogador</h2>
+                            <p id="detalhe-posicao">Posição</p>
+                        </div>
+                    </div>
+
+                    <nav class="player-detail-tabs" aria-label="Detalhes do jogador">
+                        <button type="button" class="player-detail-tab is-active" data-tab="perfil">Perfil</button>
+                        <button type="button" class="player-detail-tab" data-tab="posicoes">Posições</button>
+                        <button type="button" class="player-detail-tab" data-tab="lesoes">Lesões</button>
+                        <button type="button" class="player-detail-tab" data-tab="estatisticas">Estatísticas</button>
+                    </nav>
+
+                    <div class="player-detail-content">
+                        <section class="player-detail-tab-content" data-content="perfil">
+                            <div class="detail-field">
+                                <label for="detalhe-primeiro-nome">Primeiro nome</label>
+                                <input id="detalhe-primeiro-nome" type="text">
+                            </div>
+                            <div class="detail-field">
+                                <label for="detalhe-apelido">Apelido</label>
+                                <input id="detalhe-apelido" type="text">
+                            </div>
+                            <div class="detail-field">
+                                <label for="detalhe-nascimento">Data de nascimento</label>
+                                <input id="detalhe-nascimento" type="date">
+                            </div>
+                            <div class="detail-field">
+                                <label for="detalhe-altura">Altura</label>
+                                <input id="detalhe-altura" type="text">
+                            </div>
+                            <div class="detail-field">
+                                <label for="detalhe-peso">Peso</label>
+                                <input id="detalhe-peso" type="text">
+                            </div>
+                            <div class="detail-field">
+                                <label for="detalhe-camisola">Número da camisola</label>
+                                <input id="detalhe-camisola" type="number" min="0">
+                            </div>
+                            <div class="detail-field">
+                                <label for="detalhe-nacionalidade">Nacionalidade</label>
+                                <div class="nationality-select">
+                                    <button type="button" id="detalhe-nacionalidade-picker" class="nationality-picker" aria-haspopup="listbox" aria-expanded="false">
+                                        <img id="detalhe-nacionalidade-logo" alt="" hidden>
+                                        <span id="detalhe-nacionalidade-nome">Selecione uma nacionalidade</span>
+                                        <b aria-hidden="true">⌄</b>
+                                    </button>
+                                    <div id="detalhe-nacionalidade-options" class="nationality-options" role="listbox" hidden>
+                                        <input type="text" id="detalhe-nacionalidade-pesquisa" class="nationality-search" placeholder="Pesquisar nacionalidade" autocomplete="off">
+                                        <div id="detalhe-nacionalidade-lista"></div>
+                                    </div>
+                                    <select id="detalhe-nacionalidade" hidden>
+                                        <option value="" selected disabled>Selecione uma nacionalidade</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="button" class="save-player-button" onclick="editarJogador()">Salvar alterações</button>
+                        </section>
+                        <section class="player-detail-tab-content" data-content="posicoes" hidden></section>
+                        <section class="player-detail-tab-content" data-content="lesoes" hidden></section>
+                        <section class="player-detail-tab-content" data-content="estatisticas" hidden></section>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <script src="../Dependencies/jquery.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/plantel-jogadores.js"></script>
+</body>
+</html>
