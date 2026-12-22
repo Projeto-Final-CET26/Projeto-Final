@@ -140,6 +140,14 @@ def apagar(pos_sec_id: int, db: Session = Depends(get_db)):
     db.delete(pos_sec)
     db.commit()
 
+#GET POSIÇÃO SECUNDÁRIAS BY JOGADOR
+@router.get("/posicoes_secundarias/jogador/{jogador_id}", response_model=list[PosicaoSecundariaOut])
+def listar(jogador_id: int, db: Session = Depends(get_db)):
+    return db.query(*PosicoesSecundarias.__table__.columns, Posicoes.sigla.label('posicao_sigla')).join(Posicoes, Posicoes.id == PosicoesSecundarias.posicao_id).join(
+        Jogadores, Jogadores.id == PosicoesSecundarias.jogador_id
+    ).filter(Jogadores.id == jogador_id).all()
+
+
 
 @router.get("/jogo_jogadores", response_model=list[JogoJogadoresOut])
 def listar(db: Session = Depends(get_db)):
@@ -350,6 +358,34 @@ def apagar(jogador_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Jogador não encontrado.")
     db.delete(jogador)
     db.commit()
+
+#GET ALL JOGADORES BY EQUIPA
+@router.get("/jogadores/equipa/{equipa_id}", response_model=list[JogadorByEquipa])
+def listar(equipa_id :int, db: Session = Depends(get_db)):
+    return db.query(*Jogadores.__table__.columns, Posicoes.sigla.label('posicao')).join(
+        Equipas, Equipas.id == Jogadores.equipa_id).join(
+            Posicoes, Posicoes.id == Jogadores.posicao_id
+        ).filter(
+        Equipas.id == equipa_id).all()
+
+
+#EDITAR DADOS JOGADOR PLANTEL
+@router.put("/plantel/jogador/{jogador_id}", response_model=JogadorPlantelOut)
+def actualizar(jogador_id: int, dados: JogadorPlantelIn, db: Session = Depends(get_db)):
+    jogador = db.query(Jogadores).filter(Jogadores.id == jogador_id).first()
+    if not jogador:
+        raise HTTPException(status_code=404, detail="Jogador não encontrado.")
+    jogador.primeiro_nome = dados.primeiro_nome
+    jogador.apelido = dados.apelido
+    jogador.nacionalidade = dados.nacionalidade
+    jogador.data_nascimento = dados.data_nascimento
+    jogador.altura_cm = dados.altura_cm
+    jogador.peso_kg = dados.peso_kg
+    jogador.foto_url = dados.foto_url
+    jogador.numero_camisola = dados.numero_camisola
+    db.commit()
+    db.refresh(jogador)
+    return jogador
 
 
 @router.get("/zona_lesao", response_model=list[ZonaLesaoOut])
